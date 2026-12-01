@@ -41,13 +41,25 @@ header.hero .icon { width: 96px; height: 96px; margin: 0 auto 20px; border-radiu
 h1, h2 { font-family: var(--hand); font-weight: 400; }
 h1 { font-size: clamp(38px, 6.4vw, 62px); line-height: 1.1; margin: 0 0 14px; }
 .lede { font-size: clamp(18px, 2.4vw, 22px); color: var(--dim); max-width: 640px; margin: 0 auto 26px; }
-.badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.badges { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.button[hidden] { display: none; }   /* .button's display outweighs the browser's own [hidden] rule */
 /* a deck's key: square-ish, with a lip along its foot */
 .button {
   display: inline-block; padding: 11px 20px; border-radius: var(--radius); font-weight: 600; text-decoration: none;
   background: var(--yellow); color: #000; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.28);
 }
 .button:active { box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.28); transform: translateY(1px); }
+/* Apple's App Store badge, as supplied (#717): no corner, no shadow, no movement. 48 px tall (Apple's least is 40)
+   with a quarter of its height clear all round (12 px). Nothing else sits inside that space. */
+.store-badge { display: inline-block; margin: 12px; line-height: 0; }
+.store-badge img { height: 48px; width: auto; border-radius: 0; }
+table.keys td { overflow-wrap: anywhere; }
+.words { margin-top: 18px; max-width: 720px; }
+.words p { margin: 4px 0 8px; }
+.words .copy { padding: 6px 14px; font-size: 15px; }
+.grid4.kit figure { margin: 0; }
+.grid4.kit figcaption { color: var(--dim); font-size: 14px; margin-top: 6px; }
+.credit { font-size: 13px; line-height: 1.5; margin: 14px 0 0; max-width: 720px; }
 .button.ghost { background: var(--bg2); color: var(--text); border: 1px solid var(--line); box-shadow: inset 0 -3px 0 #000; }
 .platforms, .eyebrow { font-family: var(--type); color: var(--dim); font-size: 15px; letter-spacing: 0.04em; }
 .platforms { margin-top: 16px; }

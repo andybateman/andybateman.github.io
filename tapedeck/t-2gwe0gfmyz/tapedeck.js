@@ -1312,6 +1312,10 @@ ctx.font = '700 ' + Math.round(h * 1.05) + 'px ' + UI_FONT;
 ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
 ctx.fillText(tapeNR, xr, ym);
 var lw = ctx.measureText(tapeNR).width, gap = h * 0.3;
+if (!SHOW_BRANDS) {
+ctx.fillText('NR', xr - lw - gap, ym);
+return lw + gap + ctx.measureText('NR').width;
+}
 return lw + gap + dolbyMark(xr - lw - gap, ym, h);
 }
 function roundRect(x, y, w, h, r) { ctx.beginPath(); subRoundRect(x, y, w, h, r); }
@@ -1418,6 +1422,7 @@ var target = running || snapAge() < 0.8 ? 0 : 1;   // the whip pulls the tape ta
 if (slackInstant) { slack = target; return; }
 var tc = running ? SLACK_TAKEUP : SLACK_SETTLE;
 slack += (target - slack) * (1 - Math.exp(-dt / tc));
+if (Math.abs(target - slack) < 0.03) slack = target;
 }
 function slackRun(a, b, sag, along, out) {
 var off = mm(sag) * slack, n = 24, k;

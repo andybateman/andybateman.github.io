@@ -2379,13 +2379,20 @@ window.ABCassette = (function () {
     return 2 * w + gap;
   }
   // The noise reduction, right-aligned at xr: the double-D and B or C after
-  // it. Nothing for Off. Returns the width used.
+  // it. Nothing for Off. Returns the width used. The double-D is a licensed
+  // mark, so it's drawn only where brands are allowed (SHOW_BRANDS: the USB
+  // stick's and tardis's page); the apps and the website say NR in the
+  // label's own type instead (Andy, 2026-12-01).
   function noiseMark(xr, ym, h) {
     if (tapeNR !== 'B' && tapeNR !== 'C') return 0;
     ctx.font = '700 ' + Math.round(h * 1.05) + 'px ' + UI_FONT;
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     ctx.fillText(tapeNR, xr, ym);
     var lw = ctx.measureText(tapeNR).width, gap = h * 0.3;
+    if (!SHOW_BRANDS) {
+      ctx.fillText('NR', xr - lw - gap, ym);
+      return lw + gap + ctx.measureText('NR').width;
+    }
     return lw + gap + dolbyMark(xr - lw - gap, ym, h);
   }
 
@@ -2530,6 +2537,9 @@ window.ABCassette = (function () {
     if (slackInstant) { slack = target; return; }
     var tc = running ? SLACK_TAKEUP : SLACK_SETTLE;
     slack += (target - slack) * (1 - Math.exp(-dt / tc));
+    // The last of the ease is under a pixel (3.6 mm of sag at most, 3 % of it), and was a second and more of
+    // frames at full rate after every stop (#283): it's taken in one step.
+    if (Math.abs(target - slack) < 0.03) slack = target;
   }
 
   // A straight run from a to b, bowed outward from the middle of the shell

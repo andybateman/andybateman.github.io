@@ -1,0 +1,18 @@
+Store pictures: each sits in a drawn device with a caption line above it. The albums and artists are made up.
+
+iphone/deck-over-albums.jpg: The deck over the albums
+iphone/cassette-full-screen.jpg: The cassette full screen
+iphone/exploded-view.jpg: Every part, to size: the exploded view
+iphone/chewed-tape.jpg: A chewed tape and the pencil to wind it back
+iphone/books-and-podcasts.jpg: Books and podcasts from your own Audiobookshelf
+iphone/your-library.jpg: Your whole library
+ipad/deck-over-albums.jpg: The deck over the albums, on iPad
+ipad/chewed-tape.jpg: A chewed tape, on iPad
+mac/deck-over-albums.jpg: The deck over the albums, on the Mac
+mac/cassette-full-screen.jpg: The cassette full screen, on the Mac
+mac/exploded-view.jpg: The exploded view, on the Mac
+mac/chewed-tape.jpg: A chewed tape, on the Mac
+mac/books-and-podcasts.jpg: Books and podcasts, on the Mac
+watch/the-deck.png: The deck on Apple Watch
+watch/wind-it-in.png: A chewed tape on Apple Watch: turn the crown to wind it in
+watch/the-list.png: The list of tapes on Apple Watch
