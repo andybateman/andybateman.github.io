@@ -8,223 +8,150 @@ map: true
 <head>
   {% include head.html %}
   <style>
-    #chart { height: 100%; width: 100%; position: absolute; top: 0; left: 0; z-index: -10; }
+    body { background: #fbca12; }
+    #wrap {
+      position: absolute; top: 52px; left: 16px; right: 16px; bottom: 16px;
+      background: #fff; border-radius: 6px; padding: 14px 18px 12px;
+      box-shadow: 0 1px 5px rgba(0,0,0,.3);
+      display: flex; flex-direction: column;
+    }
+    #stage { position: relative; flex: 1 1 auto; min-height: 0; }
+    #chart { width: 100%; height: 100%; }
+    #picker {
+      flex: 0 0 auto; max-height: 28%; overflow-y: auto;
+      display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none;
+    }
+    #picker button {
+      font: 600 12px/1.2 "IBM Plex Mono", ui-monospace, monospace;
+      color: #1a1813; background: #f1efe6; border: 1.5px solid transparent;
+      border-radius: 3px; padding: 6px 9px; cursor: pointer;
+    }
+    #picker button:hover { border-color: #1a1813; }
+    #picker button[aria-pressed="true"] { background: #1a1813; color: #fbca12; }
+    #picker button:focus-visible { outline: 3px solid #1a1813; outline-offset: 2px; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
 </head>
 <body>
 
-<a id="home-link" href="/">←</a>
+<a id="home-link" href="/" aria-label="Back to Andy Bateman home">←</a>
 <div id="title">New Zealand Hills</div>
-<!-- Create a div where the graph will take place -->
-<canvas id="chart"></canvas>
+<div id="wrap">
+  <div id="stage"><canvas id="chart" role="img" aria-label="Line chart of elevation against distance for twenty New Zealand walks. Pick a walk from the buttons below the chart to highlight it."></canvas></div>
+  <ul id="picker" aria-label="Walks"></ul>
+</div>
 
 <script>
+// Column in walks.csv, then the name shown.
+var WALKS = [
+  ['TongariroCrossing', 'Tongariro Crossing'], ['Paparoa', 'Paparoa'], ['Kaukau', 'Kaukau'],
+  ['MtVic', 'Mt Vic'], ['TotaraFlats', 'Totara Flats'], ['GreytownMartinborough', 'Greytown Martinborough'],
+  ['Greytown', 'Greytown'], ['RemutakaRailTrail', 'Remutaka Rail Trail'], ['ColonialKnob', 'Colonial Knob'],
+  ['WLGKapiti', 'WLG Kapiti'], ['PaekakarikiEscarpment', 'Paekakariki Escarpment'],
+  ['LakeWaikaremoana', 'Lake Waikaremoana'], ['HeaphyTrack', 'Heaphy Track'], ['RouteburnTrack', 'Routeburn Track'],
+  ['TongariroNorthernCircuit', 'Tongariro Northern Circuit'], ['KeplerTrack', 'Kepler Track'],
+  ['MilfordTrack', 'Milford Track'], ['RakiuraTrack', 'Rakiura Track'], ['BlueHut', 'Blue Hut Track'],
+  ['HumpRidgeTrack', 'Hump Ridge Track']
+];
+var GREY = '#bdb9a8', INK = '#1a1813', picked = -1, chart, series;
+
 d3.csv('walks.csv')
   .then(makeChart)
   .catch(function() {
-    document.body.innerHTML += '<p style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:sans-serif;color:#c00;">Could not load walk data.</p>';
+    document.getElementById('stage').innerHTML = '<p style="text-align:center;margin-top:20vh;font-family:sans-serif;color:#a00;">Could not load walk data.</p>';
   });
 
-  function makeChart(hills) {
+function fmt(n) { return Math.round(n).toLocaleString('en-NZ'); }
 
-  new Chart('chart', {
+function makeChart(rows) {
+  Chart.defaults.font.family = "'IBM Plex Mono', ui-monospace, monospace";
+  Chart.defaults.color = INK;
+  Chart.defaults.font.size = 12;
+
+  series = WALKS.map(function(w) {
+    var pts = rows.map(function(r) { return r[w[0]]; }).filter(function(e) { return e; }).map(Number);
+    return { name: w[1], pts: pts, km: rows[pts.length - 1].km, top: Math.max.apply(null, pts) };
+  });
+
+  // Grey first: every walk is a thin grey line until it is picked.
+  function style() {
+    chart.data.datasets.forEach(function(ds, i) {
+      var on = i === picked;
+      ds.borderColor = on ? INK : GREY;
+      ds.borderWidth = on ? 3 : 1.25;
+      ds.order = on ? 0 : 1;
+    });
+    var t = chart.options.plugins.title, st = chart.options.plugins.subtitle;
+    if (picked < 0) {
+      t.text = series.length + ' New Zealand walks, elevation against distance';
+      st.text = 'Pick a walk to see it. Elevation in metres, distance in kilometres.';
+    } else {
+      var s = series[picked];
+      t.text = s.name + ': ' + s.km + ' km, topping out at ' + fmt(s.top) + ' m';
+      st.text = 'Elevation in metres against distance in kilometres. The other walks stay grey.';
+    }
+    chart.update('none');
+    document.querySelectorAll('#picker button').forEach(function(b, i) { b.setAttribute('aria-pressed', i === picked ? 'true' : 'false'); });
+  }
+  function pick(i) { picked = (picked === i) ? -1 : i; style(); }
+
+  series.forEach(function(s, i) {
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.textContent = s.name; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function() { pick(i); });
+    li.appendChild(b); document.getElementById('picker').appendChild(li);
+  });
+
+  // Name the picked line at its right-hand end, in place of a legend.
+  var endLabel = {
+    id: 'endLabel',
+    afterDatasetsDraw: function(c) {
+      if (picked < 0) return;
+      var m = c.getDatasetMeta(picked), pt = m.data[m.data.length - 1];
+      if (!pt) return;
+      var ctx = c.ctx; ctx.save();
+      ctx.font = "700 12px 'IBM Plex Mono', ui-monospace, monospace";
+      ctx.fillStyle = INK; ctx.textBaseline = 'bottom';
+      ctx.textAlign = pt.x > c.chartArea.right - 160 ? 'right' : 'left';
+      ctx.fillText(series[picked].name, pt.x + (ctx.textAlign === 'left' ? 6 : -6), pt.y - 6);
+      ctx.restore();
+    }
+  };
+
+  chart = new Chart('chart', {
     type: 'line',
     data: {
-      labels: hills.map(function(d) {return d.km}),
-      datasets: [
-	 	    {
-          data: hills.map(function(d) {return d.TongariroCrossing}).filter(e =>  e),
-          label: "Tongariro Crossing",
-          radius: 0,
-          backgroundColor: "#4faec6",
-          borderColor: "#4faec6",
-          borderWidth: 2
-        },
-        {
-          data: hills.map(function(d) {return d.Paparoa}).filter(e =>  e),
-          label: "Paparoa",
-          radius: 0,
-          backgroundColor: "#98b5d7",
-          borderColor: "#98b5d7",
-          borderWidth: 2
-        },
-		    {
-          data: hills.map(function(d) {return d.Kaukau}).filter(e =>  e),
-          label: "Kaukau",
-          radius: 0,
-          backgroundColor: "#395a8e",
-          borderColor: "#395a8e",
-          borderWidth: 2
-        },
-		    {
-          data: hills.map(function(d) {return d.MtVic}).filter(e =>  e),
-          label: "Mt Vic",
-          radius: 0,
-          backgroundColor: "#c0504e",
-          borderColor: "#c0504e",
-          borderWidth: 2
-        },
-		    {
-          data: hills.map(function(d) {return d.TotaraFlats}).filter(e =>  e),
-          label: "Totara Flats",
-          radius: 0,
-          backgroundColor: "#b3cb7f",
-          borderColor: "#b3cb7f",
-          borderWidth: 2
-        },
-		    {
-          data: hills.map(function(d) {return d.GreytownMartinborough}).filter(e =>  e),
-          label: "Greytown Martinborough",
-          radius: 0,
-          backgroundColor: "#4E1261",
-          borderColor: "#4E1261",
-          borderWidth: 2
-        },
-		    {
-          data: hills.map(function(d) {return d.Greytown}).filter(e =>  e),
-          label: "Greytown",
-          radius: 0,
-          backgroundColor: "#611F12",
-          borderColor: "#611F12",
-          borderWidth: 2
-        },
-		    {
-          data: hills.map(function(d) {return d.RemutakaRailTrail}).filter(e =>  e),
-          label: "Remutaka Rail Trail",
-          radius: 0,
-          backgroundColor: "#416104",
-          borderColor: "#416104",
-          borderWidth: 2
-        },
-		    {
-          data: hills.map(function(d) {return d.ColonialKnob}).filter(e =>  e),
-          label: "Colonial Knob",
-          radius: 0,
-          backgroundColor: "#7f6084",
-          borderColor: "#7f6084",
-          borderWidth: 2
-        },
-		    {
-          data: hills.map(function(d) {return d.WLGKapiti}).filter(e =>  e),
-          label: "WLG Kapiti",
-          radius: 0,
-          backgroundColor: "#e79c70",
-          borderColor: "#e79c70",
-          borderWidth: 2
-        },
-        {
-          data: hills.map(function(d) {return d.PaekakarikiEscarpment}).filter(e =>  e),
-          label: "Paekakariki Escarpment",
-          radius: 0,
-          backgroundColor: "#77a033",
-          borderColor: "#77a033",
-          borderWidth: 2
-        },
-        {
-          data: hills.map(function(d) {return d.LakeWaikaremoana}).filter(e =>  e),
-          label: "Lake Waikaremoana",
-          radius: 0,
-          backgroundColor: "#E0FFE5",
-          borderColor: "#E0FFE5",
-          borderWidth: 2
-        },
-        {
-          data: hills.map(function(d) {return d.HeaphyTrack}).filter(e =>  e),
-          label: "Heaphy Track",
-          radius: 0,
-          backgroundColor: "#E0FFE5",
-          borderColor: "#E0FFE5",
-          borderWidth: 2
-        },
-        {
-          data: hills.map(function(d) {return d.RouteburnTrack}).filter(e =>  e),
-          label: "Routeburn Track",
-          radius: 0,
-          backgroundColor: "#E0FFE5",
-          borderColor: "#E0FFE5",
-          borderWidth: 2
-        },
-        {
-          data: hills.map(function(d) {return d.TongariroNorthernCircuit}).filter(e =>  e),
-          label: "Tongariro Northern Circuit",
-          radius: 0,
-          backgroundColor: "#E0FFE5",
-          borderColor: "#E0FFE5",
-          borderWidth: 2
-        },
-        {
-          data: hills.map(function(d) {return d.KeplerTrack}).filter(e =>  e),
-          label: "Kepler Track",
-          radius: 0,
-          backgroundColor: "#E0FFE5",
-          borderColor: "#E0FFE5",
-          borderWidth: 2
-        },
-        {
-          data: hills.map(function(d) {return d.MilfordTrack}).filter(e =>  e),
-          label: "Milford Track",
-          radius: 0,
-          backgroundColor: "#E0FFE5",
-          borderColor: "#E0FFE5",
-          borderWidth: 2
-        },
-        {
-          data: hills.map(function(d) {return d.RakiuraTrack}).filter(e =>  e),
-          label: "Rakiura Track",
-          radius: 0,
-          backgroundColor: "#E0FFE5",
-          borderColor: "#E0FFE5",
-          borderWidth: 2
-        },
-        {
-          data: hills.map(function(d) {return d.BlueHut}).filter(e =>  e),
-          label: "Blue Hut Track",
-          radius: 0,
-          backgroundColor: "#2403fc",
-          borderColor: "#2403fc",
-          borderWidth: 2
-        },
-        {
-          data: hills.map(function(d) {return d.HumpRidgeTrack}).filter(e =>  e),
-          label: "Hump Ridge Track",
-          radius: 0,
-          backgroundColor: "#2403fc",
-          borderColor: "#2403fc",
-          borderWidth: 2
-        }
-      ]
+      labels: rows.map(function(d) { return d.km; }),
+      datasets: series.map(function(s) {
+        return { label: s.name, data: s.pts, radius: 0, hitRadius: 6, borderColor: GREY, borderWidth: 1.25, backgroundColor: GREY };
+      })
     },
+    plugins: [endLabel],
     options: {
-        plugins: {
-            legend: {
-                display: true,
-                position: 'bottom'
-            }
-        },
-        scales: {
-          x: {
-            title: {
-              display: true,
-              text: 'Kilometres'
-            },
-            grid: {
-              color: '#ECFFEA',
-            }
-          },
-          y: {
-            min: -10,
-            title: {
-              display: true,
-              text: 'Elevation (metres)'
-            }
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      interaction: { mode: 'nearest', intersect: true },
+      onClick: function(e, els) { if (els.length) pick(els[0].datasetIndex); },
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: '', font: { family: "'Hanken Grotesk', system-ui, sans-serif", size: 18, weight: '700' }, padding: { bottom: 4 } },
+        subtitle: { display: true, text: '', font: { size: 12 }, padding: { bottom: 10 } },
+        tooltip: {
+          callbacks: {
+            title: function(items) { return items[0].dataset.label; },
+            label: function(ctx) { return fmt(ctx.parsed.y) + ' m at ' + ctx.label + ' km'; }
           }
-        },
-		responsive: true,
-		maintainAspectRatio: false,
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, title: { display: true, text: 'Distance (km)' }, ticks: { maxTicksLimit: 15, autoSkipPadding: 12 } },
+        y: { min: 0, grid: { color: 'rgba(26,24,19,.08)' }, title: { display: true, text: 'Elevation (m)' } }
       }
+    }
   });
+  style();
 }
 </script>
 

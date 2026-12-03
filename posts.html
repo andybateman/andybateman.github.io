@@ -2,7 +2,7 @@
 layout: compress
 title: Stories
 permalink: /posts/
-description: Dispatches from a slow trip around the world and back — Nepal to New Zealand, kit reviews and all, 2001–2011.
+description: Dispatches from a slow trip around the world and back, from Nepal to New Zealand, kit reviews and all, 2001 to 2011.
 sitemap:
   priority: 0.7
 ---
@@ -13,7 +13,7 @@ sitemap:
     <style>
       :root{
         --ink:#1a1813; --brand:#fbca12; --marker:#c0392b;
-        --muted:#7c7459; --line:rgba(26,24,19,.16);
+        --muted:#5a5337; --marker-ink:#8f2a1f; --line:rgba(26,24,19,.16);
         --display:"Hanken Grotesk",system-ui,sans-serif;
         --mono:"IBM Plex Mono",ui-monospace,monospace;
       }
@@ -45,8 +45,9 @@ sitemap:
       .hero .map-cta{display:inline-block;margin-top:.2rem;font-family:var(--mono);
         font-size:.82rem;font-weight:700;color:var(--ink);text-decoration:none;
         background:var(--ink);color:var(--brand);padding:.55rem .9rem;border-radius:2px;}
-      .hero .map-cta:hover{background:var(--marker);color:#fff;}
-      .hero .lede + .stat{display:block;margin-bottom:1.3rem;}
+      .hero .map-cta:hover{background:var(--marker-ink);color:#fff;}
+      .logbook .stop a:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;}
+      .hero .stat{display:block;margin-bottom:1.1rem;}
       /* logbook */
       .logbook{list-style:none;margin:0;padding:1.6rem 0 0;position:relative;}
       .logbook::before{content:"";position:absolute;left:6px;top:2.4rem;bottom:0;
@@ -62,7 +63,7 @@ sitemap:
         border:2px solid var(--ink);transition:background .12s;}
       .logbook .stop a{display:grid;grid-template-columns:4.4rem 1fr;gap:.9rem;
         align-items:baseline;padding:.5rem 0 .5rem 2.1rem;text-decoration:none;
-        color:var(--ink);border-bottom:1px solid rgba(26,24,19,.1);}
+        color:var(--ink);border-bottom:1px solid rgba(26,24,19,.16);}
       .logbook .stop:hover::before{background:var(--marker);}
       .logbook .stop a:hover .title{text-decoration:underline;text-underline-offset:3px;}
       .logbook .date{font-family:var(--mono);font-size:.72rem;color:var(--muted);
@@ -70,7 +71,7 @@ sitemap:
       .logbook .title{font-family:var(--display);font-weight:600;font-size:1.12rem;
         line-height:1.25;}
       .logbook .tag{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;
-        letter-spacing:.07em;color:var(--marker);display:block;margin-top:.15rem;}
+        letter-spacing:.07em;color:var(--marker-ink);display:block;margin-top:.15rem;}
       .footer{margin-top:3rem;font-family:var(--mono);font-size:.72rem;color:var(--muted);}
       @media (max-width:480px){
         .logbook .stop a{grid-template-columns:1fr;gap:.1rem;}

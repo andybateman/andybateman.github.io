@@ -17,14 +17,14 @@ layout: compress
   <head>
     {% include head.html %}
   </head>
-  <body class="d-flex h-100 text-center text-white">
-    
+  <body class="home d-flex h-100 text-center">
+
   <div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">
     <header class="mb-auto">
-      <div>
-        <h3 class="masthead-brand float-md-start mb-0">Andy Bateman</h3>
-        <nav class="nav nav-masthead justify-content-center float-md-end">
-          <a class="nav-link active" aria-current="page" href="/">Home</a>
+      <div class="masthead">
+        <a class="masthead-brand" href="/">Andy Bateman</a>
+        <nav class="nav nav-masthead justify-content-center" aria-label="Main">
+          <a class="nav-link{% if page.url == '/' %} active{% endif %}"{% if page.url == '/' %} aria-current="page"{% endif %} href="/">Home</a>
           <a class="nav-link" href="/mohoe/">You Mohoe</a>
           <a class="nav-link" href="/termlogo/">Logo</a>
           <a class="nav-link" href="/tapedeck/">Tape Deck</a>
@@ -34,7 +34,7 @@ layout: compress
 
 {{ content }}
 
-    <footer class="mt-auto text-white-50">
+    <footer class="site-foot mt-auto">
       <p>Drinking too much bubble mixture. They all just wanna be bubbles.</p>
     </footer>
   </div>

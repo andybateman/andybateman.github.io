@@ -5,6 +5,15 @@ All notable changes to the Andy Bateman Personal Website project are documented 
 ## [Unreleased]
 
 ### Changed
+- **Design and accessibility pass** (2026-12-03), against the 4.5:1 text contrast rule in the house chart notes and the site's Logbook tokens:
+  - Home and 404: flat brand yellow with ink text, in place of white text on yellow (1.5:1) under a dark vignette and text shadow. The vignette and shadow are out of the base `body` rule, so no page inherits them. The masthead name is a link, not an `h3`; the nav marks the current page only on `/`; the footer line is `--muted`.
+  - Tokens: `--muted` darkened from `#7c7459` (3.0:1 on yellow) to `#5a5337` (5.0:1); new `--marker-ink` `#8f2a1f` (5.4:1) for small red text on yellow, used for the story tags and the map button hover. Marker red stays for rules, underlines and text on white.
+  - Visible focus ring (`:focus-visible`) on every page that loads `custom.css`, and in the Logbook list; larger nav tap targets on phones; the story map no longer indented by the default figure margin.
+  - The five map and memorial pages' icon-only back arrow has an accessible name (`aria-label`).
+  - Logbook page: the entry count sits on its own line, and the description has no em dash.
+  - `/health/` and `/newzealandhills/` charts redrawn to the house chart rules: grey plus one accent in place of red against green and a 20-colour tangle (several pale green lines were close to invisible on yellow); direct labels and a button list in place of a legend; bars sorted by progress; a title that states the takeaway; a zero-based axis (it started at -10 m); at least 12 px text. On NZ Hills every walk is grey until picked, by click, tap or the buttons, and the picked walk's length and highest point go in the title. The health data carries no "as at" date, so none is shown.
+  - The `travelmap` and `health` descriptions have no em dash.
+  - html-proofer, with the README checks, passes.
 - **`/mohoe/` is now You Mohoe** (2026-11-19): renamed (title, heading, nav label) and restyled after the A3 poster in the Mohoe project: Nunito and Instrument Sans, black on white, greyscale tiles, teal for cafes been to, tick-box lists per city with visit dates, the challenge block and the Mo Hoe footnote. The page keeps its own look; the rest of the site stays on The Logbook theme. The Mojo roundel is left off. URL unchanged.
 
 ### Added
