@@ -14,6 +14,7 @@ All notable changes to the Andy Bateman Personal Website project are documented 
   - `/health/` and `/newzealandhills/` charts redrawn to the house chart rules: grey plus one accent in place of red against green and a 20-colour tangle (several pale green lines were close to invisible on yellow); direct labels and a button list in place of a legend; bars sorted by progress; a title that states the takeaway; a zero-based axis (it started at -10 m); at least 12 px text. On NZ Hills every walk is grey until picked, by click, tap or the buttons, and the picked walk's length and highest point go in the title. The health data carries no "as at" date, so none is shown.
   - The `travelmap` and `health` descriptions have no em dash.
   - html-proofer, with the README checks, passes.
+  - Docs (2026-12-04): the README is cut to the 2,000-byte cap; its body moved word for word to `_docs/HOWITWORKS.md` (the project folder's README likewise to its own `HOWITWORKS.md`), with the new colour tokens and chart rules added. Em dashes in this file and the project HANDOVER replaced with commas or colons.
 - **`/mohoe/` is now You Mohoe** (2026-11-19): renamed (title, heading, nav label) and restyled after the A3 poster in the Mohoe project: Nunito and Instrument Sans, black on white, greyscale tiles, teal for cafes been to, tick-box lists per city with visit dates, the challenge block and the Mo Hoe footnote. The page keeps its own look; the rest of the site stays on The Logbook theme. The Mojo roundel is left off. URL unchanged.
 
 ### Added
@@ -115,7 +116,7 @@ All notable changes to the Andy Bateman Personal Website project are documented 
   macaroon, Spacle)
 - Verify Wellington Hills visited data (only Rocky Lookout is currently marked)
 - Map the last 3 dead gallery links to Flickr albums (Taupo, Napier, Nelson
-  Lakes — album IDs needed; the albums page only exposes them via JS)
+  Lakes, album IDs needed; the albums page only exposes them via JS)
 
 ## [3.1.2] - 2026-10-03
 
@@ -139,7 +140,7 @@ All notable changes to the Andy Bateman Personal Website project are documented 
 ### Added
 - **Linting**: `html-proofer` added to the Gemfile (development group; local
   only, GitHub Pages ignores the Gemfile). Checks the built site's internal
-  links, images, scripts, favicons and OpenGraph tags — command in the README.
+  links, images, scripts, favicons and OpenGraph tags, command in the README.
   The full site now lints clean
 
 ### Changed
@@ -157,13 +158,13 @@ All notable changes to the Andy Bateman Personal Website project are documented 
 - Spacle: mystery-object image had no `alt` text (worded so it doesn't spoil
   the answer), invalid `width="230em"` attributes, and an empty meta
   description
-- Games (hero, macaroon, Spacle): no favicon/apple-touch-icon links — the only
+- Games (hero, macaroon, Spacle): no favicon/apple-touch-icon links, the only
   three pages without them, as they hand-roll their `<head>`
 
 ### Removed
 - `icons/` (8 files, ~100 KB): iOS AppIcon PNGs and a banner SVG uploaded with
   the very first commit and never referenced by any version of the site
-- `samnikiel/samnikiel.sqlite`: raw guestbook database — unreferenced (the page
+- `samnikiel/samnikiel.sqlite`: raw guestbook database, unreferenced (the page
   fetches `samnikiel.json`) and not something to serve publicly; recoverable
   from git history
 - Dead CSS in `custom.scss`: `.btn-secondary` rules (no Bootstrap buttons left
@@ -176,41 +177,41 @@ All notable changes to the Andy Bateman Personal Website project are documented 
   ~60 pages but only ~35 utility classes were used and no JS components at all.
   Replaced those utilities with a faithful local subset in `custom.scss` (plus a
   minimal reset for what Bootstrap's Reboot provided) and removed the Bootstrap
-  CSS link and JS bundle — roughly 50 KB off the critical path per page. Markup
+  CSS link and JS bundle, roughly 50 KB off the critical path per page. Markup
   unchanged. (Spacle keeps its own Bootstrap.)
 - **Performance: HTML minification** via the GitHub-Pages-safe `compress.html`
   layout (penibelst), applied to home, 404, the 57 posts and the Stories index.
   Stories index −30%, home −9%. Runs in production only; comments kept
-- **Modernised the type system** — display face moved from Bricolage Grotesque
+- **Modernised the type system**: display face moved from Bricolage Grotesque
   to **Hanken Grotesk** (wordmark, hero, post titles and headings at a true 800
   weight); mono utility moved from Space Mono to **IBM Plex Mono** (nav, dates,
   coordinates, map/chart title chips, logbook years). One font-load point in
   `_includes/head.html`; all referencing files updated to match
-- **Health and Sam Nikiel brought onto the shared head/theme** — the last two
+- **Health and Sam Nikiel brought onto the shared head/theme**: the last two
   pages still hand-rolling their own `<head>` and bypassing the layout. Both now
   use `_includes/head.html`, inheriting site fonts, favicon, SEO and GA4
 - Health chart migrated from CanvasJS to **Chart.js** (already used on NZ Hills;
-  MIT, SRI-pinned, no trial watermark) — themed horizontal stacked bar, green
+  MIT, SRI-pinned, no trial watermark), themed horizontal stacked bar, green
   "fixed" / marker-red "still broken". All injuries and percentages unchanged.
   Added the back-home link and title chip used by the other chart pages
 - Sam Nikiel restyled to "The Logbook" type system (display names, mono
   dates/locations, marker-red accent); photo background, cycling guestbook and
   all 17 entries kept, emails/IPs stay private
-- **Repointed dead photo-gallery links to Flickr** — the old kitjunkie.org
+- **Repointed dead photo-gallery links to Flickr**: the old kitjunkie.org
   Gallery2 is gone (links 404 via the andybateman.com redirect). 8 of 11
   NZ-trip locations now point to their Flickr album; Taupo, Napier and Nelson
   Lakes await their album IDs (tracked in the project `TODO.md`)
-- README refreshed — type system corrected to Hanken Grotesk + IBM Plex Mono,
+- README refreshed, type system corrected to Hanken Grotesk + IBM Plex Mono,
   a 20-keyword line added, and a recent-updates entry for this release. The
   project-folder README's 20 keywords were also refreshed for the redesign
 
 ### Fixed
 - Removed dead Universal Analytics (`UA-22038364-1`, `analytics.js`) still firing
-  on NZ Hills and Sam Nikiel. NZ Hills was double-loading — GA4 already arrives
+  on NZ Hills and Sam Nikiel. NZ Hills was double-loading, GA4 already arrives
   via the shared head; UA has been shut down since July 2023
 - Dropped Sam Nikiel's defunct Bootstrap 3.2.0 maxcdn dependency (loaded over a
   protocol-relative URL); the shared head supplies everything the page needs
-- **Link audit** — swept every internal and external link. Internal nav all
+- **Link audit**: swept every internal and external link. Internal nav all
   resolves. Fixed dead kitjunkie.org links: world-map → `/travelmap/`, Fiji
   bare URL → relative part 1, flask cross-ref relativised, dead `/kit/` index →
   `/posts/`, subscribe unwrapped, two wedding image links unwrapped (images are
@@ -222,7 +223,7 @@ All notable changes to the Andy Bateman Personal Website project are documented 
 ## [3.0.1] - 2026-06-27
 
 ### Changed
-- **Mohoe converted to the shared head/theme** — the last page still
+- **Mohoe converted to the shared head/theme**: the last page still
   hand-rolling its own `<head>` now uses `_includes/head.html` via front
   matter (`map`/`leaflet`), inheriting site fonts, favicon, SEO and GA4. The
   bespoke map+sidebar layout is kept but restyled to "The Logbook" (Space Mono
@@ -233,20 +234,20 @@ All notable changes to the Andy Bateman Personal Website project are documented 
 
 ### Fixed
 - Mohoe "visited" list items were yellow text on a white sidebar (`#FBCA12` on
-  `#fff`) — nearly invisible; now green
+  `#fff`), nearly invisible; now green
 - Removed a malformed `#9999` hex on the old unvisited marker icon
 
 ## [3.0.0] - 2026-06-27
 
 ### Added
-- **Story blog restored** — 57 posts (2001–2011) recovered from the kitjunkie
+- **Story blog restored**: 57 posts (2001–2011) recovered from the kitjunkie
   travel blog, with a new readable article layout
-- **`/travelmap/`** — full-screen Leaflet/OpenTopoMap plotting every geotagged
+- **`/travelmap/`**: full-screen Leaflet/OpenTopoMap plotting every geotagged
   story chronologically with a route line and popups
-- **Per-post location maps** — posts with `lat`/`lng` show a small map of where
+- **Per-post location maps**: posts with `lat`/`lng` show a small map of where
   the story happened; 39 of 57 posts geotagged (coordinates recovered from the
   original WordPress export)
-- **"The Logbook" theme** — distinctive visual identity: Bricolage Grotesque +
+- **"The Logbook" theme**: distinctive visual identity: Bricolage Grotesque +
   Space Mono, brand yellow/ink with marker-red accent pulled from the map pins;
   `/posts/` rebuilt as a route-line journey grouped by year
 - Shared `_includes/head.html` and `_includes/scripts.html`; `map.css` for map
@@ -264,7 +265,7 @@ All notable changes to the Andy Bateman Personal Website project are documented 
 - Post titles were rendering as the logo (global `h1` rule); scoped to the home
   hero only
 - Story posts rendered unstyled (post layout was missing the Bootstrap CSS link)
-  and used dead Universal Analytics / deprecated meta — brought to parity via the
+  and used dead Universal Analytics / deprecated meta, brought to parity via the
   shared head
 - Content cleanup across all posts: mojibake (`donâ€™t` → `don't`), WordPress
   front-matter cruft and exposed author emails removed, dead Flickr shortcodes
@@ -279,7 +280,7 @@ All notable changes to the Andy Bateman Personal Website project are documented 
 - Migrated Wellington Hills map from Google Maps to Leaflet + OpenTopoMap (no API key required)
 - Migrated analytics from dead Universal Analytics (UA-22038364-1) to GA4 (G-BQRMNNRYYZ)
 - Updated Bootstrap CSS and JS from 5.0.2/5.1.2 to 5.3.3 via CDN
-- Removed Bootstrap SCSS source from repo (`_scss/`, 85 files) — now CDN-loaded
+- Removed Bootstrap SCSS source from repo (`_scss/`, 85 files), now CDN-loaded
 - Extracted 50KB base64 logo from `custom.scss` to `images/logo.png`
 - Updated Chart.js 3.6.0 → 4.5.1 and d3 7.1.1 → 7.9.0 on NZ Hills page
 
