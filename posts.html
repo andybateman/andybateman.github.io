@@ -27,7 +27,9 @@ sitemap:
       .topbar{display:flex;justify-content:space-between;align-items:baseline;
         padding-bottom:1.5rem;}
       .topbar .brand{font-family:var(--display);font-weight:800;font-size:1.15rem;
-        color:var(--ink);text-decoration:none;letter-spacing:-.01em;}
+        color:var(--ink);text-decoration:none;letter-spacing:-.01em;
+        display:inline-flex;align-items:center;gap:.45rem;align-self:center;}
+      .topbar .brand img{width:28px;height:28px;flex:none;}
       .topbar nav a{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;
         letter-spacing:.08em;color:var(--ink);text-decoration:none;margin-left:1.1rem;
         padding-bottom:.15rem;border-bottom:2px solid transparent;}
@@ -83,7 +85,7 @@ sitemap:
     <div class="wrap">
 
       <div class="topbar">
-        <a class="brand" href="/">Andy Bateman</a>
+        <a class="brand" href="/"><img src="/images/logo-mark.svg" alt="" width="28" height="28">Andy Bateman</a>
         <nav>
           <a href="/wellingtonhills">Hills</a>
           <a href="/travelmap/">Map</a>

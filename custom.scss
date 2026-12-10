@@ -226,7 +226,12 @@ body.post {
   color: var(--ink);
   text-decoration: none;
   letter-spacing: -.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  align-self: center;
 }
+.topbar .brand img { width: 28px; height: 28px; flex: none; }
 .topbar nav a {
   font-family: var(--mono);
   font-size: .72rem;
