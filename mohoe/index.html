@@ -42,8 +42,9 @@ leaflet: true
         .home-link {
             font-family: var(--text); font-weight: 700; font-size: 0.75rem;
             text-transform: uppercase; letter-spacing: 0.12em;
-            color: var(--ink); text-decoration: none; display: block; margin-bottom: 14px; flex-shrink: 0;
+            color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-bottom: 14px; flex-shrink: 0;
         }
+        .home-link img { width: 22px; height: 22px; flex: none; }
         .home-link:hover { color: var(--teal-dark); }
         .title {
             font-family: var(--head); font-weight: 900; font-size: 52px; line-height: 0.92;
@@ -127,7 +128,7 @@ leaflet: true
     <div class="mohoe">
         <div id="map"></div>
         <div class="sidebar">
-            <a href="/" class="home-link">&larr; Home</a>
+            <a href="/" class="home-link"><img src="/images/logo-mark.svg" alt="" width="22" height="22">Home</a>
             <h1 class="title">You<br>Mohoe<sup>*</sup></h1>
             <p class="tagline">A coffee at every Mojo in New Zealand</p>
             <div class="challenge">

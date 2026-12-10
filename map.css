@@ -16,11 +16,11 @@ html, body { height: 100%; margin: 0; padding: 0; }
 
 #home-link {
   position: absolute; top: 10px; left: 10px; z-index: 1000;
-  background: #fff; padding: 6px 9px; border-radius: 4px;
+  background: #fff; padding: 4px; border-radius: 4px;
   box-shadow: 0 1px 5px rgba(0,0,0,.3);
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-weight: 700; font-size: 1rem;
+  display: block; line-height: 0;
   text-decoration: none; color: #1a1813;
 }
-#home-link:hover { color: #c0392b; }
+#home-link img { display: block; width: 28px; height: 28px; }
+#home-link:hover { background: #fbca12; }
 #home-link:focus-visible { outline: 3px solid #1a1813; outline-offset: 2px; }

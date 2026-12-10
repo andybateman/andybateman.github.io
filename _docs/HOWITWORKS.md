@@ -120,7 +120,7 @@ The site includes 57 blog posts (as at 2026-10-15; 2001–2011) covering:
 - **Text on yellow:** `--muted` #5a5337 (5.0:1) for secondary text and `--marker-ink` #8f2a1f (5.4:1) for small red text; plain marker red is 3.5:1 there, so keep it for rules, underlines and text on white (as at 2026-12-03)
 - **Charts** follow `~/.claude/agent_docs/charts.md`: grey plus one accent, direct labels, zero-based bars, 12 px minimum. `/health/` and `/newzealandhills/` are drawn that way
 - **Display face:** Hanken Grotesk · **Mono face:** IBM Plex Mono
-- **Logo:** `images/logo-pin-filled.svg` (solid ab in an outlined pin, no hover change); favicon `favicon.svg` (yellow tile, thicker outline) with `favicon.ico` and `apple-touch-icon.png` rendered from it; header mark `images/logo-mark.svg` (same pin, thicker outline, 28 px before the name on the home header, story pages and the stories list), from `ab-05.svg`; `logo.svg` (solid pin) and `logo-hover.svg` (all outline) are kept but unused on the home page
+- **Logo:** `images/logo-pin-filled.svg` (solid ab in an outlined pin, no hover change); favicon `favicon.svg` (yellow tile, thicker outline) with `favicon.ico` and `apple-touch-icon.png` rendered from it; header mark `images/logo-mark.svg` (same pin, thicker outline, 28 px before the name on the home header, story pages, the stories list and the map pages' home button), from `ab-05.svg`; `logo.svg` (solid pin) and `logo-hover.svg` (all outline) are kept but unused on the home page
 - **Personality:** Bold, creative, approachable, energetic
 
 ### Main Street Network Brand
