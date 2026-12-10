@@ -66,7 +66,7 @@ body.home a { color: var(--ink); }
    Scoped so it doesn't hijack ordinary <h1> headings such as post titles. */
 .cover-container h1 {
   text-indent: -5000px;
-  background-image: url('/images/logo.svg');
+  background-image: url('/images/logo-pin-filled.svg');
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
@@ -75,7 +75,7 @@ body.home a { color: var(--ink); }
   margin: 10px auto;
 
   &:hover {
-    background-image: url('/images/logo-hover.svg');
+    background-image: url('/images/logo.svg');
   }
 }
 
