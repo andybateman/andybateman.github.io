@@ -33,6 +33,11 @@ nav { border-bottom: 1px solid var(--line); }
 nav .wrap { display: flex; align-items: center; gap: 20px; min-height: 56px; flex-wrap: wrap; }
 nav .name { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto; }
 nav .name img { width: 28px; height: 28px; border-radius: 7px; }
+/* andybateman.com's ab mark, a link home before the name, as that site has it (#806). The file is
+   black on clear and the pages are dark only, so it's inverted to white. */
+.home { display: flex; flex: none; }
+nav .home { margin-right: -8px; }
+.home img { width: 28px; height: 28px; border-radius: 0; filter: invert(1); }
 nav a:not(.name) { color: var(--dim); text-decoration: none; }
 nav a[aria-current="page"], nav a:not(.name):hover { color: var(--text); }
 
