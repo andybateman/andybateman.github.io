@@ -93,6 +93,16 @@ body.home a { color: var(--ink); }
   font-size: 1.15rem;
   letter-spacing: -.01em;
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  align-self: center;
+
+  img {
+    width: 28px;
+    height: 28px;
+    flex: none;
+  }
 }
 
 .nav-masthead .nav-link {
