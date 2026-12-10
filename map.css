@@ -24,3 +24,5 @@ html, body { height: 100%; margin: 0; padding: 0; }
 #home-link img { display: block; width: 28px; height: 28px; }
 #home-link:hover { background: #fbca12; }
 #home-link:focus-visible { outline: 3px solid #1a1813; outline-offset: 2px; }
+/* Leaflet's top-left controls (zoom) sit below the home button, not under it */
+.leaflet-top.leaflet-left { top: 46px; }
