@@ -5,7 +5,7 @@ All notable changes to the Andy Bateman Personal Website project are documented 
 ## [Unreleased]
 
 ### Changed
-- **Logo** (2026-12-11): the home-page logo is now `images/logo-pin-filled.svg`, solid black ab inside the outlined pin; hovering shows the solid pin (`logo.svg`). `logo-hover.svg` is no longer used.
+- **Logo** (2026-12-11): the home-page logo is now `images/logo-pin-filled.svg`, solid black ab inside the outlined pin, with no hover change. `logo.svg` and `logo-hover.svg` stay in `images/` but the home page no longer uses them (`logo.svg`'s shape is still copied in `tapedeck/js/cassette.js`).
 - **Design and accessibility pass** (2026-12-03), against the 4.5:1 text contrast rule in the house chart notes and the site's Logbook tokens:
   - Home and 404: flat brand yellow with ink text, in place of white text on yellow (1.5:1) under a dark vignette and text shadow. The vignette and shadow are out of the base `body` rule, so no page inherits them. The masthead name is a link, not an `h3`; the nav marks the current page only on `/`; the footer line is `--muted`.
   - Tokens: `--muted` darkened from `#7c7459` (3.0:1 on yellow) to `#5a5337` (5.0:1); new `--marker-ink` `#8f2a1f` (5.4:1) for small red text on yellow, used for the story tags and the map button hover. Marker red stays for rules, underlines and text on white.
