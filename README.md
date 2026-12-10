@@ -1,10 +1,10 @@
 # Andy Bateman Personal Website
 
 <!-- Project metadata: read by the project tools, hidden when the README is rendered.
-**Keywords:** personal website, Jekyll, GitHub Pages, accessibility audit, portfolio, www.andybateman.com, The Logbook theme, travel blog, kitjunkie archive, travel map, Leaflet, OpenTopoMap, Hanken Grotesk, IBM Plex Mono, Flickr photo albums, Wellington Hills, New Zealand Hills, You Mohoe, Tape Deck pages, Terminal Logo Turtle
+**Keywords:** personal website, Jekyll, GitHub Pages, accessibility audit, ab pin logo, www.andybateman.com, The Logbook theme, travel blog, kitjunkie archive, travel map, Leaflet, OpenTopoMap, Hanken Grotesk, IBM Plex Mono, Flickr photo albums, Wellington Hills, New Zealand Hills, You Mohoe, Tape Deck pages, Terminal Logo Turtle
 **Status:** Active
 **Start Date:** 2025-03-01
-**Last Updated:** 2026-12-04
+**Last Updated:** 2026-12-11
 -->
 
 The Jekyll source for www.andybateman.com, deployed by GitHub Pages on a push to `master`.
@@ -15,7 +15,7 @@ A personal site and portfolio: the Logbook stories (2001 to 2011), maps, small g
 
 ## Status
 
-Active (as at 2026-12-04). The design and accessibility pass is live (2026-12-03). Open items: [HANDOVER.md](../HANDOVER.md) and [TODO.md](../TODO.md).
+Active (as at 2026-12-04). The design and accessibility pass is live (2026-12-03); the new ab pin logo is on every page, the favicon, link previews and the email logo (2026-12-11). Open items: [HANDOVER.md](../HANDOVER.md) and [TODO.md](../TODO.md).
 
 ## Where things live
 
