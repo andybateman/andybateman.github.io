@@ -27,7 +27,7 @@ defaults:
   - scope:
       path: ""
     values:
-      image: /cdn/icons/andybateman/AppIcon76x76@2x_icons/macos/icon_1024x1024.png
+      image: /images/share-card.png
 
 plugins:
   - jekyll-seo-tag
