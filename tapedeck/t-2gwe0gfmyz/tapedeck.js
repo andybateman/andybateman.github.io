@@ -7,21 +7,28 @@ var HANDS = { gochihand: 'data:font/woff2;base64,d09GMgABAAAAAEzAAA4AAAAAgqAAAEx
 function makeDeck() {
 return (function () {
 'use strict';
+function stockK(hub, rfull) { return (rfull*rfull - hub*hub) / 2700; }
+function packFor(side, hub, rfull) {
+var K = side <= 2700 ? stockK(hub, rfull) : (rfull*rfull - hub*hub) / side;
+return { K: K, R0: Math.sqrt(hub*hub + K*side) };
+}
+function takeRadius(hub, K, tt)      { return Math.sqrt(hub*hub + K*Math.max(0, tt)); }
+function supplyRadius(hub, R0, K, tt) { return Math.sqrt(Math.max(hub*hub, R0*R0 - K*Math.max(0, tt))); }
 var HUB   = 10.75;      // mm, outside of the reel hub flange (dia 21.5)
 var V     = 47.625;     // mm/s, linear tape speed (1.875 in/s)
 var RFULL = 24.63;      // mm, full pack radius, the C90 figure from the demo
 var TAU   = Math.PI * 2;
 var LEAD_IN  = 6.0;     // s, leader before the magnetic tape. Real leader
 var LEAD_OUT = 6.0;     // runs five to seven seconds; both settable.
-var K_STOCK = (RFULL*RFULL - HUB*HUB) / 2700;  // mm^2/s, v*tau/pi for C90 tape
+var K_STOCK = stockK(HUB, RFULL);  // mm^2/s, v*tau/pi for C90 tape
 var side = 2700;                                 // s, one side
 var K    = K_STOCK;
 var R0   = RFULL;                                // mm, this side's full pack
 var t    = 0;
 var leaderOn = true;
 var thetaT = 0, thetaS = 0;
-function rTake(tt)   { return Math.sqrt(HUB*HUB + K*Math.max(0, tt)); }
-function rSupply(tt) { return Math.sqrt(Math.max(HUB*HUB, R0*R0 - K*Math.max(0, tt))); }
+function rTake(tt)   { return takeRadius(HUB, K, tt); }
+function rSupply(tt) { return supplyRadius(HUB, R0, K, tt); }
 function rLeadInSupplyInner()  { return Math.sqrt(Math.max(HUB*HUB, R0*R0 - K*LEAD_IN)); }
 function rLeadOutSupplyOuter() { return Math.sqrt(HUB*HUB + K*LEAD_OUT); }
 function rLeadOutTakeInner()   { return Math.sqrt(HUB*HUB + K*Math.max(0, side - LEAD_OUT)); }
@@ -66,9 +73,9 @@ var BG_COLOR = '#111111';       // seen through the hub bores
 var HUB_WHITE = '#ffffff', HUB_EDGE = '#c4c7cc';
 var HUB_COLS = [null, null], HUB_WINDOWS = 0;
 var HUB_FLANGE = null, HUB_ARCS = null, HUB_CLIP = null, HUB_FLANGE_MAX = 14.5;
-var PATH_Y = 61.3;
+var PATH_Y = 59.8;
 var CAPSTAN_SPACING = 48.0, PIN_SPACING = 28.0;
-var GUIDE_X = 9.7, GUIDE_R = 1.2, CAPSTAN_R = 2.25;
+var GUIDE_X = 9.7, GUIDE_R = 2.7, GUIDE_FLANGE = 3.75, CAPSTAN_R = 2.25;
 var ROLLER_Y = 58.9;                             // capstan and pin holes
 var ROLLER_BODY = '#b4b8be', ROLLER_RIM = '#cfd2d6', ROLLER_CORE = '#a0a4ab';
 var KNURL_PITCH = 1.0;                           // mm, the tape guard's diamond grid
@@ -1380,7 +1387,8 @@ function gy(v) { return Y(v + PATH_Y - 58.0); }
 if (part !== 'roller') {
 ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1;
 ctx.beginPath();
-ctx.rect(Math.min(gx(4.7), gx(13.0)), gy(50.4), mm(8.3), mm(8.6));
+var hx0 = GUIDE_X - GUIDE_FLANGE - 0.4, hx1 = GUIDE_X + GUIDE_FLANGE + 0.4;
+ctx.rect(Math.min(gx(hx0), gx(hx1)), gy(50.4), mm(hx1 - hx0), Y(SHELL_H - 0.2) - gy(50.4));
 ctx.moveTo(gx(1.5), gy(42.3)); ctx.lineTo(gx(8.5), gy(51.3));
 ctx.moveTo(gx(3.8), gy(41.8)); ctx.lineTo(gx(8.5), gy(49.1));
 ctx.stroke();
@@ -1388,13 +1396,16 @@ ctx.fillStyle = '#9ea2a9';
 ctx.beginPath(); ctx.arc(gx(4.1), gy(52.9), mm(0.9), 0, TAU); ctx.fill();
 }
 if (part === 'housing') return;
-var cx = gx(GUIDE_X), cy = Y(PATH_Y), r = mm(GUIDE_R);
+var cx = gx(GUIDE_X), cy = Y(PATH_Y), r = mm(GUIDE_R), rf = mm(GUIDE_FLANGE);
 ctx.fillStyle = ROLLER_RIM;
-ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+ctx.beginPath(); ctx.arc(cx, cy, rf, 0, TAU); ctx.fill();
+ctx.strokeStyle = 'rgba(20,16,12,0.28)'; ctx.lineWidth = 1;
+ctx.beginPath(); ctx.arc(cx, cy, rf - 0.5, 0, TAU); ctx.stroke();
+ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
 ctx.fillStyle = ROLLER_BODY;
-ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, 0, TAU); ctx.fill();
+ctx.beginPath(); ctx.arc(cx, cy, r * 0.92, 0, TAU); ctx.fill();
 ctx.fillStyle = ROLLER_CORE;
-ctx.beginPath(); ctx.arc(cx, cy, r * 0.55, 0, TAU); ctx.fill();
+ctx.beginPath(); ctx.arc(cx, cy, r * 0.4, 0, TAU); ctx.fill();
 if (!rollersApart) drawRollerMark(cx, cy, rollerAngle(t));
 }
 var rollersApart = false;
@@ -1404,7 +1415,9 @@ var r = mm(GUIDE_R);
 ctx.save();
 ctx.translate(cx, cy); ctx.rotate(ang);
 ctx.strokeStyle = ROLLER_RIM; ctx.lineWidth = Math.max(1, r * 0.1);
-ctx.beginPath(); ctx.arc(r * 0.06, 0, r * 0.4, 0.5, TAU - 0.9); ctx.stroke();
+ctx.beginPath(); ctx.arc(r * 0.03, 0, r * 0.55, 0.5, TAU - 0.9); ctx.stroke();
+ctx.fillStyle = ROLLER_CORE;
+ctx.beginPath(); ctx.arc(r * 0.55, -r * 0.12, r * 0.09, 0, TAU); ctx.fill();
 ctx.restore();
 ctx.fillStyle = '#4a4d53';
 ctx.beginPath(); ctx.arc(cx, cy, mm(0.55), 0, TAU); ctx.fill();
@@ -1463,6 +1476,12 @@ if (d < best) { best = d; head = i; }
 }
 return { pts: pts, head: head };
 }
+function spliceOffset(leaderOn, t, side, leadIn, leadOut, V) {
+if (!leaderOn) return null;
+var tIn = leadIn, tOut = side - leadOut;
+if (t < (tIn + tOut) / 2) return { mm: V * (t - tIn), early: true };
+return { mm: V * (t - tOut), early: false };
+}
 function strokeTapePath(segs, chain) {
 var TAPE = '#4a3828';
 var rp = ribbonPoints(segs, chain), pts = rp.pts, i;
@@ -1474,10 +1493,11 @@ len.push(len[i-1] + Math.sqrt(dx*dx + dy*dy));
 var total = len[len.length - 1];
 var sHead = reversed ? total - len[rp.head] : len[rp.head];
 var upColor = TAPE, downColor = TAPE, splice = -1;   // up: supply side of the splice
-if (leaderOn) {
-var tIn = LEAD_IN, tOut = side - LEAD_OUT;
-if (t < (tIn + tOut) / 2) { splice = sHead + mm(V * (t - tIn)); upColor = TAPE; downColor = LEADER_COLOR; }
-else { splice = sHead + mm(V * (t - tOut)); upColor = LEADER_COLOR; downColor = TAPE; }
+var spliceAt = spliceOffset(leaderOn, t, side, LEAD_IN, LEAD_OUT, V);
+if (spliceAt) {
+splice = sHead + mm(spliceAt.mm);
+if (spliceAt.early) { upColor = TAPE; downColor = LEADER_COLOR; }
+else { upColor = LEADER_COLOR; downColor = TAPE; }
 }
 var cut = reversed ? total - splice : splice;
 var leftColor = reversed ? downColor : upColor, rightColor = reversed ? upColor : downColor;
@@ -2512,8 +2532,8 @@ explode = explodeTarget > explode ? Math.min(explodeTarget, explode + step) : Ma
 }
 function setSide(seconds) {
 side = Math.max(1, seconds || 1);
-K = side <= 2700 ? K_STOCK : (RFULL*RFULL - HUB*HUB) / side;
-R0 = Math.sqrt(HUB*HUB + K*side);
+var pack = packFor(side, HUB, RFULL);
+K = pack.K; R0 = pack.R0;
 }
 function render(tt, hf) {
 t = Math.max(0, Math.min(side, tt || 0));

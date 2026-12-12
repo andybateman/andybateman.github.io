@@ -11,6 +11,19 @@
 window.ABCassette = (function () {
   'use strict';
 
+  // @pure begin (tests/test_pure_maths.mjs loads these regions as they stand: plain functions, every input a parameter)
+  // mm^2/s, v*tau/pi for C90 tape: the area one second of stock fills in a pack
+  function stockK(hub, rfull) { return (rfull*rfull - hub*hub) / 2700; }
+  // A side's tape constant K and its full pack radius R0: stock tape up to a C90 side (2700 s), thinner tape beyond
+  // it (as a C120 is), so the full pack never grows past rfull
+  function packFor(side, hub, rfull) {
+    var K = side <= 2700 ? stockK(hub, rfull) : (rfull*rfull - hub*hub) / side;
+    return { K: K, R0: Math.sqrt(hub*hub + K*side) };
+  }
+  function takeRadius(hub, K, tt)      { return Math.sqrt(hub*hub + K*Math.max(0, tt)); }
+  function supplyRadius(hub, R0, K, tt) { return Math.sqrt(Math.max(hub*hub, R0*R0 - K*Math.max(0, tt))); }
+  // @pure end
+
   // ── Tape constants ──
   var HUB   = 10.75;      // mm, outside of the reel hub flange (dia 21.5)
   var V     = 47.625;     // mm/s, linear tape speed (1.875 in/s)
@@ -19,7 +32,7 @@ window.ABCassette = (function () {
   var LEAD_IN  = 6.0;     // s, leader before the magnetic tape. Real leader
   var LEAD_OUT = 6.0;     // runs five to seven seconds; both settable.
 
-  var K_STOCK = (RFULL*RFULL - HUB*HUB) / 2700;  // mm^2/s, v*tau/pi for C90 tape
+  var K_STOCK = stockK(HUB, RFULL);  // mm^2/s, v*tau/pi for C90 tape
   var side = 2700;                                 // s, one side
   var K    = K_STOCK;
   var R0   = RFULL;                                // mm, this side's full pack
@@ -27,8 +40,8 @@ window.ABCassette = (function () {
   var leaderOn = true;
   var thetaT = 0, thetaS = 0;
 
-  function rTake(tt)   { return Math.sqrt(HUB*HUB + K*Math.max(0, tt)); }
-  function rSupply(tt) { return Math.sqrt(Math.max(HUB*HUB, R0*R0 - K*Math.max(0, tt))); }
+  function rTake(tt)   { return takeRadius(HUB, K, tt); }
+  function rSupply(tt) { return supplyRadius(HUB, R0, K, tt); }
 
   function rLeadInSupplyInner()  { return Math.sqrt(Math.max(HUB*HUB, R0*R0 - K*LEAD_IN)); }
   function rLeadOutSupplyOuter() { return Math.sqrt(HUB*HUB + K*LEAD_OUT); }
@@ -102,15 +115,20 @@ window.ABCassette = (function () {
   // Denon's green, turning with the hub, on both hubs or one (hub: 'left' or 'right'); and the leader clip's own
   // colour (hubClip), or 'none' for a hub whose clip doesn't show
   var HUB_FLANGE = null, HUB_ARCS = null, HUB_CLIP = null, HUB_FLANGE_MAX = 14.5;
-  // Tape guide rollers, the discs in the bottom corners of the HF 60 photo
-  // (orange there, grey here so they don't pull focus), 9.7 mm in, at the
-  // original 2.4 mm guide size. Their height is set by the tape, not the
-  // photo: the mouth run has to pass just outside the capstan holes (edge
-  // 62.25 mm), where the pinch roller presses it against the capstan, so the
-  // rims' bottom tangent sits at 62.5 mm, inside the 63.8 mm shell edge.
-  var PATH_Y = 61.3;
+  // Tape guide rollers, the spools in the bottom corners of the HF 60 photo
+  // (orange there, grey here so they don't pull focus), 9.7 mm in. Sized off
+  // the photo, scaled by the hubs' 42.5 mm (#808, 2026-12-12): flanges about
+  // 8 mm across (GUIDE_FLANGE 3.75, kept clear of the shell's edge), and the
+  // barrel the tape rides on about 5.4 mm (GUIDE_R, which sets the tape's
+  // path and how fast a roller turns). Until #808 they were 2.4 mm, smaller
+  // than the corner screws. Their height is set by the tape, not the photo
+  // (58.2 and 57.7 mm there): the mouth run has to pass just outside the capstan holes
+  // (edge 62.25 mm), where the pinch roller presses it against the capstan,
+  // so the barrels' bottom tangent sits at 62.5 mm (PATH_Y + GUIDE_R), inside
+  // the 63.8 mm shell edge. PATH_Y is the rollers' centre.
+  var PATH_Y = 59.8;
   var CAPSTAN_SPACING = 48.0, PIN_SPACING = 28.0;
-  var GUIDE_X = 9.7, GUIDE_R = 1.2, CAPSTAN_R = 2.25;
+  var GUIDE_X = 9.7, GUIDE_R = 2.7, GUIDE_FLANGE = 3.75, CAPSTAN_R = 2.25;
   var ROLLER_Y = 58.9;                             // capstan and pin holes
   var ROLLER_BODY = '#b4b8be', ROLLER_RIM = '#cfd2d6', ROLLER_CORE = '#a0a4ab';
   var KNURL_PITCH = 1.0;                           // mm, the tape guard's diamond grid
@@ -2480,7 +2498,10 @@ window.ABCassette = (function () {
     if (part !== 'roller') {
       ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.rect(Math.min(gx(4.7), gx(13.0)), gy(50.4), mm(8.3), mm(8.6));
+      // the housing round the spool (#808): the photo's top edge, its sides 0.4 mm outside the flange, its foot
+      // just inside the shell's bottom edge
+      var hx0 = GUIDE_X - GUIDE_FLANGE - 0.4, hx1 = GUIDE_X + GUIDE_FLANGE + 0.4;
+      ctx.rect(Math.min(gx(hx0), gx(hx1)), gy(50.4), mm(hx1 - hx0), Y(SHELL_H - 0.2) - gy(50.4));
       ctx.moveTo(gx(1.5), gy(42.3)); ctx.lineTo(gx(8.5), gy(51.3));
       ctx.moveTo(gx(3.8), gy(41.8)); ctx.lineTo(gx(8.5), gy(49.1));
       ctx.stroke();
@@ -2489,13 +2510,18 @@ window.ABCassette = (function () {
     }
     if (part === 'housing') return;
 
-    var cx = gx(GUIDE_X), cy = Y(PATH_Y), r = mm(GUIDE_R);
+    // A spool seen from above: the flange, the barrel the tape rides on (GUIDE_R, so the ribbon wraps its edge),
+    // the barrel's face and its core round the pin (#808)
+    var cx = gx(GUIDE_X), cy = Y(PATH_Y), r = mm(GUIDE_R), rf = mm(GUIDE_FLANGE);
     ctx.fillStyle = ROLLER_RIM;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, rf, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,16,12,0.28)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, rf - 0.5, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
     ctx.fillStyle = ROLLER_BODY;
-    ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.92, 0, TAU); ctx.fill();
     ctx.fillStyle = ROLLER_CORE;
-    ctx.beginPath(); ctx.arc(cx, cy, r * 0.55, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.4, 0, TAU); ctx.fill();
     if (!rollersApart) drawRollerMark(cx, cy, rollerAngle(t));
   }
   // What shows a roller turning: a mark on its face, and its pin over that.
@@ -2508,8 +2534,12 @@ window.ABCassette = (function () {
     var r = mm(GUIDE_R);
     ctx.save();
     ctx.translate(cx, cy); ctx.rotate(ang);
+    // Within the barrel (0.75 of GUIDE_R, the turning layer's reach), so the mark never crosses the ribbon:
+    // an open ring and a dot beside its gap, so the turning shows
     ctx.strokeStyle = ROLLER_RIM; ctx.lineWidth = Math.max(1, r * 0.1);
-    ctx.beginPath(); ctx.arc(r * 0.06, 0, r * 0.4, 0.5, TAU - 0.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(r * 0.03, 0, r * 0.55, 0.5, TAU - 0.9); ctx.stroke();
+    ctx.fillStyle = ROLLER_CORE;
+    ctx.beginPath(); ctx.arc(r * 0.55, -r * 0.12, r * 0.09, 0, TAU); ctx.fill();
     ctx.restore();
     ctx.fillStyle = '#4a4d53';
     ctx.beginPath(); ctx.arc(cx, cy, mm(0.55), 0, TAU); ctx.fill();
@@ -2596,6 +2626,17 @@ window.ABCassette = (function () {
   // travels the path at tape speed: it crosses the head exactly when the lead
   // in ends (or the lead out begins), and takes a couple of seconds to run
   // from one pack to the other.
+  // @pure begin
+  // Where the leader's splice is, in mm along the path from the head (negative: towards the supply pack), and
+  // which side of it is the leader: `early` is the lead in (the leader lies take-up side of the splice, the
+  // oxide supply side), otherwise the lead out. null with the leader off.
+  function spliceOffset(leaderOn, t, side, leadIn, leadOut, V) {
+    if (!leaderOn) return null;
+    var tIn = leadIn, tOut = side - leadOut;
+    if (t < (tIn + tOut) / 2) return { mm: V * (t - tIn), early: true };
+    return { mm: V * (t - tOut), early: false };
+  }
+  // @pure end
   function strokeTapePath(segs, chain) {
     var TAPE = '#4a3828';
     var rp = ribbonPoints(segs, chain), pts = rp.pts, i;
@@ -2610,10 +2651,11 @@ window.ABCassette = (function () {
     // is the left pack; in reverse it's the right one.
     var sHead = reversed ? total - len[rp.head] : len[rp.head];
     var upColor = TAPE, downColor = TAPE, splice = -1;   // up: supply side of the splice
-    if (leaderOn) {
-      var tIn = LEAD_IN, tOut = side - LEAD_OUT;
-      if (t < (tIn + tOut) / 2) { splice = sHead + mm(V * (t - tIn)); upColor = TAPE; downColor = LEADER_COLOR; }
-      else { splice = sHead + mm(V * (t - tOut)); upColor = LEADER_COLOR; downColor = TAPE; }
+    var spliceAt = spliceOffset(leaderOn, t, side, LEAD_IN, LEAD_OUT, V);
+    if (spliceAt) {
+      splice = sHead + mm(spliceAt.mm);
+      if (spliceAt.early) { upColor = TAPE; downColor = LEADER_COLOR; }
+      else { upColor = LEADER_COLOR; downColor = TAPE; }
     }
     // In chain order (left to right) the split sits at `cut`, and the left
     // part is the supply side going forward, the take-up side in reverse.
@@ -3934,8 +3976,8 @@ window.ABCassette = (function () {
   // ── Public API ──
   function setSide(seconds) {
     side = Math.max(1, seconds || 1);
-    K = side <= 2700 ? K_STOCK : (RFULL*RFULL - HUB*HUB) / side;
-    R0 = Math.sqrt(HUB*HUB + K*side);
+    var pack = packFor(side, HUB, RFULL);
+    K = pack.K; R0 = pack.R0;
   }
   function render(tt, hf) {
     t = Math.max(0, Math.min(side, tt || 0));
