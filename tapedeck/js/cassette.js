@@ -173,9 +173,11 @@ window.ABCassette = (function () {
   var RIBBON_W = 3;
   var SHELL_ALPHA = 0.42, APRON_ALPHA = 0.55, CAP_ALPHA = 0.30;
   var LEADER_COLOR = '#2a6db8';
-  var PACK_BASE = '#322722', PACK_R = 50, PACK_G = 39, PACK_B = 34;
-  // The pack by its oxide: ferric a matte brown, chrome a cooler dark, metal near black
-  var PACKS = { ferric: ['#322722', 50, 39, 34], chrome: ['#25252a', 37, 37, 42], metal: ['#18181b', 26, 26, 30] };
+  // The tape's one colour, by its type (#816): ferric brown, chrome and metal a warm charcoal. The pack on the
+  // reels, the ribbon in the shell and a chewed tape's loop all ask tapeColour(), so they can't differ. A shell
+  // with a tape colour of its own (a replica's `pack: '#5a3a2a'`) keeps it.
+  var TAPE_COLOURS = { I: '#4a2b1e', II: '#231e1c', IV: '#231e1c' };
+  var PACK_OWN = null;
   var HUB_RING = null, FLANGE = null, FRAME = null, RIBS = false, TEXTURE = null, PAD_FILL = '#9a9da5';
   // A clear shell on the deck (the catalogue's, 2026-10-20): frost, how much the plastic itself scatters light,
   // a white veil over the body so a pale clear shell reads pale on the dark deck and not as smoke (0 to about
@@ -354,11 +356,7 @@ window.ABCassette = (function () {
   var SIDES_X = 86.0, SIDES_Y = 30.9, SIDES_PITCH = 3.0;   // the Sides block: its tick boxes' left edge, the first row's top, row to row
 
   function shellIsClear() { return clearOverride && STYLES[styleName].clear; }
-  // A pack of the tape's own colour ('#5a3a2a': Emtec's brown, LG's grey), as PACKS has them: the colour and its channels
-  function packOf(hex) {
-    if (typeof hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(hex)) return null;
-    return [hex, parseInt(hex.substr(1, 2), 16), parseInt(hex.substr(3, 2), 16), parseInt(hex.substr(5, 2), 16)];
-  }
+  function tapeColour() { return PACK_OWN || TAPE_COLOURS[tapeKind]; }
   // How much a clear shell's plastic scatters, for one that says nothing: by the shell's own lightness, so a pale
   // clear shell veils the deck and a smoked one leaves it. Photographed on white, a clear shell reads pale; on
   // the deck the stage shows through and, without this, a pale shell at 0.2 over the dark deck came out grey
@@ -415,8 +413,7 @@ window.ABCassette = (function () {
       x: typeof pl.x === 'number' ? pl.x : 38.2, y: typeof pl.y === 'number' ? pl.y : HUB_CY + 0.6,
       w: typeof pl.w === 'number' ? Math.max(6, Math.min(90, pl.w)) : 24, h: typeof pl.h === 'number' ? Math.max(3, Math.min(30, pl.h)) : 6.2,
       ink: pl.ink || 'rgba(38,40,44,0.8)', marks: Array.isArray(pl.marks) ? pl.marks.slice(0, 12) : null, ticks: pl.ticks !== false } : null;
-    var pk = PACKS[st.pack] || packOf(st.pack) || PACKS.ferric;
-    PACK_BASE = pk[0]; PACK_R = pk[1]; PACK_G = pk[2]; PACK_B = pk[3];
+    PACK_OWN = /^#[0-9a-f]{6}$/i.test(st.pack) ? st.pack : null;
     SHELL_FROST = st.clear && typeof st.frost === 'number' ? Math.max(0, Math.min(0.5, st.frost)) : 0;
     SHELL_INSIDE = !!(st.clear && st.inside);
     PAD_FILL = st.pad || '#9a9da5';
@@ -2001,6 +1998,9 @@ window.ABCassette = (function () {
 
   function tapeChain(Rs, Rt) {
     var cxS = SHELL_W/2 - HUB_SPACING/2, cxT = SHELL_W/2 + HUB_SPACING/2;
+    // The tape wraps the outer side of each guide roller's barrel, the side away from the shell's middle, and
+    // leaves along its bottom into the mouth run, so each roller sits inside the loop. Where it wraps it is
+    // between the spool's flanges, under the top one: draw() paints the rollers after the ribbon (#843).
     return [
       { x: X(cxS),             y: Y(HUB_CY), r: mm(Rs),      s: -1 },
       { x: X(GUIDE_X),         y: Y(PATH_Y), r: mm(GUIDE_R) + RIBBON_W/2, s: -1 },
@@ -2118,7 +2118,8 @@ window.ABCassette = (function () {
 
     // Pack as many thin rings with a fixed per-ring tone, so it reads as
     // wound layers and stays put as the reel turns.
-    ctx.fillStyle = PACK_BASE;
+    var base = tapeColour(), rgb = [1, 3, 5].map(function (j) { return parseInt(base.substr(j, 2), 16); });
+    ctx.fillStyle = base;
     ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, TAU);
     if (open) { ctx.moveTo(cx + hubPx, cy); ctx.arc(cx, cy, hubPx, 0, TAU); ctx.fill('evenodd'); }
     else ctx.fill();
@@ -2129,9 +2130,9 @@ window.ABCassette = (function () {
       hsh = hsh - Math.floor(hsh);
       var d = (hsh - 0.5) * 6;
       var lit = (rr / rPx) * 5;
-      ctx.strokeStyle = 'rgb(' + Math.round(PACK_R + d + lit) + ',' +
-                                 Math.round(PACK_G + d + lit * 0.8) + ',' +
-                                 Math.round(PACK_B + d + lit * 0.6) + ')';
+      ctx.strokeStyle = 'rgb(' + Math.round(rgb[0] + d + lit) + ',' +
+                                 Math.round(rgb[1] + d + lit * 0.8) + ',' +
+                                 Math.round(rgb[2] + d + lit * 0.6) + ')';
       ctx.lineWidth = step + 0.4;
       ctx.beginPath(); ctx.arc(cx, cy, rr - step / 2, 0, TAU); ctx.stroke();
     }
@@ -2460,10 +2461,12 @@ window.ABCassette = (function () {
   }
 
   // Capstan and pin holes go right through the shell, so the stage shows.
-  // The guide rollers live inside the case, so they're only drawn on the
-  // back pass and the front wall's tint lies over them.
-  // `bare` leaves out the pad and the rollers: the exploded view lifts those
-  // out on a layer of their own.
+  // The guide rollers live inside the case: their housings are drawn on the
+  // back pass, and the spools themselves by draw() once the ribbon is down
+  // (drawGuideCorner()'s 'roller' part, #843), since the tape runs between a spool's flanges and
+  // the top one hides it. The front wall's tint lies over both.
+  // `bare` leaves out the pad and the housings: the exploded view lifts the
+  // pad and the rollers out on a layer of their own.
   function drawFittings(front, bare) {
     ctx.fillStyle = BG_COLOR; ctx.strokeStyle = 'rgba(90,94,102,0.9)'; ctx.lineWidth = 1;
     [-1, 1].forEach(function (s) {
@@ -2479,7 +2482,7 @@ window.ABCassette = (function () {
     });
     if (bare) return;
     drawPad();
-    if (!front) { drawGuideCorner(1); drawGuideCorner(-1); }
+    if (!front) { drawGuideCorner(1, 'housing'); drawGuideCorner(-1, 'housing'); }
   }
   function drawPad() {
     ctx.fillStyle = PAD_FILL;
@@ -2510,8 +2513,9 @@ window.ABCassette = (function () {
     }
     if (part === 'housing') return;
 
-    // A spool seen from above: the flange, the barrel the tape rides on (GUIDE_R, so the ribbon wraps its edge),
-    // the barrel's face and its core round the pin (#808)
+    // A spool seen from above (#808): its top flange, which hides the tape where it wraps the barrel beneath
+    // (GUIDE_R, the ribbon's path), a ring on the flange's face over the barrel's edge, the face within it and
+    // the core round the pin. Painted after the ribbon, so no tape ever lies across a roller's face (#843).
     var cx = gx(GUIDE_X), cy = Y(PATH_Y), r = mm(GUIDE_R), rf = mm(GUIDE_FLANGE);
     ctx.fillStyle = ROLLER_RIM;
     ctx.beginPath(); ctx.arc(cx, cy, rf, 0, TAU); ctx.fill();
@@ -2534,8 +2538,8 @@ window.ABCassette = (function () {
     var r = mm(GUIDE_R);
     ctx.save();
     ctx.translate(cx, cy); ctx.rotate(ang);
-    // Within the barrel (0.75 of GUIDE_R, the turning layer's reach), so the mark never crosses the ribbon:
-    // an open ring and a dot beside its gap, so the turning shows
+    // Within the barrel (0.75 of GUIDE_R, the turning layer's reach): an open ring and a dot beside its gap,
+    // so the turning shows
     ctx.strokeStyle = ROLLER_RIM; ctx.lineWidth = Math.max(1, r * 0.1);
     ctx.beginPath(); ctx.arc(r * 0.03, 0, r * 0.55, 0.5, TAU - 0.9); ctx.stroke();
     ctx.fillStyle = ROLLER_CORE;
@@ -2638,7 +2642,7 @@ window.ABCassette = (function () {
   }
   // @pure end
   function strokeTapePath(segs, chain) {
-    var TAPE = '#4a3828';
+    var TAPE = tapeColour();
     var rp = ribbonPoints(segs, chain), pts = rp.pts, i;
     var len = [0];
     for (i = 1; i < pts.length; i++) {
@@ -3606,7 +3610,7 @@ window.ABCassette = (function () {
       // edge: each cut end twists flat towards the opening, the stack's
       // lines closing to a strand's width, and the strand turns straight
       // down, on the screen, to just under the stack (mouthAt's edge).
-      ctx.strokeStyle = '#4a3828'; ctx.lineCap = 'butt';
+      ctx.strokeStyle = tapeColour(); ctx.lineCap = 'butt';
       [-1, 1].forEach(function (sd) {
         var x0 = SHELL_W / 2 + sd * chewOpen / 2;
         if (apart) {
@@ -3654,6 +3658,9 @@ window.ABCassette = (function () {
       }
       strokeTapePath(segs, chain);
     }
+    // The guide rollers over the ribbon: the tape goes in under each spool's top flange and comes out along the
+    // bottom (#843). Apart, they're lifted out with the pad instead (z.works, below).
+    if (!apart) { drawGuideCorner(1, 'roller'); drawGuideCorner(-1, 'roller'); }
 
     if (apart) {
       // ...and so do the packs, each with its hub in it, drive dogs and all
@@ -4184,12 +4191,6 @@ window.ABCassette = (function () {
     if (!labelOn || cutaway || labelShape !== 'full') return null;
     return shellPoint(clientX, clientY);
   }
-  // Whether a point on the page is on the label's part of the shell (the label box, x 1.0 to 99.4 and y 5.8 to
-  // 43.2 mm), shown or not, while the cassette is together: where a flick changes the tape (tape.js, #535)
-  function onLabel(clientX, clientY) {
-    var p = shellPoint(clientX, clientY);
-    return !!p && p.x >= 1 && p.x <= 99.4 && p.y >= 5.8 && p.y <= 43.2;
-  }
   // Whether the label as it's drawn now carries the track index strip (#541): today's full label alone (drawLabel());
   // a label style or a tape's own label (drawFamily()), the retail strip, no label and the cutaway have none
   function showsIndex() {
@@ -4272,6 +4273,7 @@ window.ABCassette = (function () {
     view = saved;
     return { x: r.left + run[0] * k, y: r.top + run[1] * k, edge: r.top + edge * k,
              w: RIBBON_W * k * s, gap: mm(open) * k * s, scale: k * s, pxPerMm: PX * k * s,
+             stub: v ? 1 : mm(MARGIN) * k,   // how far under `edge` each strand is drawn here, straight down (draw.js)
              apart: !!v, moving: explode !== explodeTarget, pack: Math.max(HUB, rSupply(t)),
              box: { left: r.left + Math.min.apply(null, xs) * k, right: r.left + Math.max.apply(null, xs) * k,
                     top: r.top + Math.min.apply(null, ys) * k, bottom: r.top + Math.max.apply(null, ys) * k } };
@@ -4735,7 +4737,7 @@ window.ABCassette = (function () {
     mount: mount, render: render, glide: glide, canGlide: canGlide, setSide: setSide, setLeaders: setLeaders,
     setLabel: setLabel, setStyle: setStyle, setBackground: setBackground,
     setWordScale: function (k) { WORD_SCALE = k > 0 ? k : 1; },
-    setLeaderLength: setLeaderLength, setCover: setCover, setIndex: setIndex, setHandFont: setHandFont, setChewed: setChewed, setSpill: setSpill, spilled: function () { return spillMM; }, handFonts: Object.keys(HAND_FONTS), randomHands: Object.keys(HAND_FONTS).filter(function (k) { return !HAND_FONTS[k] || HAND_FONTS[k][3] !== 'typed'; }), setTrackMarks: setTrackMarks, mouthAt: mouthAt, snapshot: snapshot, indexAt: indexAt, sideAt: sideAt, onLabel: onLabel, showsIndex: showsIndex, setLabelShape: setLabelShape, setTapeType: setTapeType, setExploded: setExploded, setParallax: setParallax, parallaxBusy: parallaxBusy, parallax: function () { var p = view ? [view.px, view.py] : [0, 0]; return { x: parX, y: parY, tx: parTX, ty: parTY, px: p[0], py: p[1] }; }, setArtPalette: setArtPalette,
+    setLeaderLength: setLeaderLength, setCover: setCover, setIndex: setIndex, setHandFont: setHandFont, setChewed: setChewed, setSpill: setSpill, spilled: function () { return spillMM; }, handFonts: Object.keys(HAND_FONTS), randomHands: Object.keys(HAND_FONTS).filter(function (k) { return !HAND_FONTS[k] || HAND_FONTS[k][3] !== 'typed'; }), setTrackMarks: setTrackMarks, mouthAt: mouthAt, snapshot: snapshot, indexAt: indexAt, sideAt: sideAt, showsIndex: showsIndex, setLabelShape: setLabelShape, setTapeType: setTapeType, tapeColour: tapeColour, setExploded: setExploded, setParallax: setParallax, parallaxBusy: parallaxBusy, parallax: function () { var p = view ? [view.px, view.py] : [0, 0]; return { x: parX, y: parY, tx: parTX, ty: parTY, px: p[0], py: p[1] }; }, setArtPalette: setArtPalette,
     setDirection: setDirection, setWear: setWear, setLabelInfo: setLabelInfo, setLoaded: setLoaded, setRunning: setRunning, setSlackInstant: setSlackInstant, audioContext: audioContext, restAudio: restAudio,
     setClearShell: setClearShell, setLabelOn: setLabelOn, setCutaway: setCutaway, snap: snap, splice: splice,
     // Settled: the slack at rest and the exploded view where it's going, so the
