@@ -539,19 +539,25 @@ h2 {
     requestAnimationFrame(follower);
   }
   // Scrolling up stops the page following the paper; scrolling back down to the printer picks it up again.
+  // Any move downwards (wheel, swipe, keys) picks it straight back up.
   var lastUp = 0, touchY = 0;
   function up() { lastUp = Date.now(); follow = false; }
+  function down() { if (Date.now() - lastUp > 150) follow = true; }
   function inPrinter(e) { return e.target && e.target.closest && e.target.closest('.printer'); }
-  window.addEventListener('wheel', function (e) { if (e.deltaY < 0) up(); }, { passive: true });
+  window.addEventListener('wheel', function (e) { if (e.deltaY < 0) up(); else if (e.deltaY > 0) down(); }, { passive: true });
   window.addEventListener('touchstart', function (e) { touchY = e.touches[0].clientY; }, { passive: true });
   window.addEventListener('touchmove', function (e) {
-    if (!inPrinter(e) && e.touches[0].clientY > touchY) up();   // finger moving down = page scrolling up
-    touchY = e.touches[0].clientY;
+    var y = e.touches[0].clientY;
+    if (!inPrinter(e)) { if (y > touchY + 2) up(); else if (y < touchY - 2) down(); }   // finger down = page up
+    touchY = y;
   }, { passive: true });
-  window.addEventListener('keydown', function (e) { if (/^(ArrowUp|PageUp|Home)$/.test(e.key)) up(); });
+  window.addEventListener('keydown', function (e) {
+    if (/^(ArrowUp|PageUp|Home)$/.test(e.key)) up();
+    else if (/^(ArrowDown|PageDown|End| )$/.test(e.key)) down();
+  });
   window.addEventListener('scroll', function () {
     if (state !== 'printing' || follow || Date.now() - lastUp < 400) return;
-    if (document.documentElement.scrollHeight - (window.scrollY + window.innerHeight) < 4) follow = true;
+    if (document.documentElement.scrollHeight - (window.scrollY + window.innerHeight) < 60) follow = true;
   }, { passive: true });
 
   /* ---------- Happy Birthday (3/4 time, lengths in beats) ---------- */
