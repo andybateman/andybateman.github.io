@@ -39,7 +39,7 @@ h2{font-size:20px;font-weight:800;margin:18px 0 4px}
 <div id="liftbox"><label class="lab" for="lift">Lift the layers apart</label><input type="range" id="lift" min="0" max="100" value="70"></div>
 <div class="row"><label><input type="checkbox" id="names" checked>Names</label><label><input type="checkbox" id="lid">Lid and clips</label></div>
 <div id="list"></div>
-<p class="note">Orange is the new box to print. The boxes, trays and baseplates are the real print files. The tools are simple stand-ins at about the right size. The tub is partly measured and partly worked out from photos, and the lid, clips and clear tray are approximate.</p></aside>
+<p class="note">Orange marks the two boxes to print. The boxes, trays and baseplates are the real print files. The tools are simple stand-ins at about the right size. The tub is partly measured and partly worked out from photos, and the lid, clips and clear tray are approximate.</p></aside>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
 <script>{
@@ -63,10 +63,11 @@ const B=[
  I('Bit strip and Milwaukee holder',60,-6,0,0,g=>{bx(g,13,56,14,DK);for(let i=0;i<8;i++)up(g,2.6,13,ST,0,-23+i*6.6,14);}),I('Ruler stop',60,31,0,0,g=>{bx(g,26,11,16,YE);up(g,6,5,RED,0,0,16)})]],
 ['Handles and knives','2 x 5','box-2-5-6',1,2,2,5,1,[I('Wiha handle 283100',-22,8,0,0,g=>{rod(g,15,88,RED,0,-36,0,0,12);rod(g,11,18,YE,0,16);rod(g,6,48,RED,0,48,5)}),I('Knipex 86 03 150 pliers wrench',8,-12,0,0,pliers(150,RED,8)),I('Small Wiha handle',29,-44,0,0,g=>{rod(g,8,72,RED);rod(g,9,20,YE,0,38)}),
  I('Craft knife',29,46,0,0,pen(100,5,ST,0xdfe8ea)),I('Snap-off knife',4,-30,21,8,g=>{bx(g,24,130,11,BL);bx(g,14,20,4,DK,0,18,11)}),I('Bit ratchet',-24,44,20,0,g=>{bx(g,11,88,9,DK);up(g,10,16,0x444444,0,44)}),I('Cross spanner',10,80,0,0,g=>{rod(g,5,40,ST,0,0,0,Math.PI/2);rod(g,5,32,ST)})]],
-['Soldering supplies','2 x 1','box-2-1-6',3,2,2,1,1,[I('Solder wick',-22,0,0,0,g=>{const m=rod(g,16,9,0xe9e6dc,0,7);rod(g,9,10,0xb87333,0,7,7)}),I('Solder reel',-22,-9,0,0,g=>{rod(g,15,11,OR,0,0);rod(g,5,12,0x777777,0,0,10)}),I('Tip cleaner',17,0,0,0,g=>{bx(g,38,32,8,DK);bx(g,24,24,12,0xc79a45,2,0,8)})]],
-['iFixit tools, glue and ties','2 x 4','box-4-2-6',3,3,2,4,1,[I('Opening tools',-30,22,0,0,g=>{bx(g,10,100,5,SKY);bx(g,10,100,5,SKY,0,-4,6)}),I('Tweezers',-17,-14,0,0,g=>{bx(g,8,118,5,DK)}),I('Cross-over tweezers',-6,-13,0,0,g=>{bx(g,2,130,6,ST,-2,0,0,.03);bx(g,2,130,6,ST,2,0,0,-.03)}),
- I('Brush',5,-30,0,0,g=>{bx(g,8,80,7,0x3d454c);bx(g,12,24,16,0x222222,0,44)}),I('Prying knife',28,-28,0,0,g=>{bx(g,18,84,12,DK);bx(g,16,34,2,ST,0,58,4)}),I('Super glue',11,64,0,90,g=>{rod(g,12,34,WH,0,-8);rod(g,8,20,0xffffff,0,18,4)}),
- I('Cable ties',14,-10,17,0,g=>{for(let i=0;i<6;i++)bx(g,2.2,110,1.5,0xe9e9e2,(i-2.5)*3.2,0,i%2)}),I('Opening picks',-26,-58,8,0,g=>{up(g,11,2,SKY);up(g,11,2,SKY,8,6,2)})]],
+['Calipers, iFixit tools and soldering','Second 2 x 5, to print','box-2-5-6',3,2,2,5,1,[I('100 mm digital calipers, on top',0,0,18,0,g=>{const c=0xb9bdc0;bx(g,16,184,4,c,-13,0,4);bx(g,30,58,16,DK,-13,-44,0);bx(g,16,26,.6,0xbfd0c0,-13,-42,16);bx(g,40,9,4,c,15,-87,4);bx(g,40,9,4,c,15,-77,4);bx(g,16,7,4,c,-29,-86,4);bx(g,16,7,4,c,-29,-78,4)}),
+ I('Solder wick',-22,80,11,0,g=>{up(g,16,9,0xe9e6dc);up(g,7,.6,0xb87333,0,0,9)}),I('Solder reel, under the wick',-22,80,0,0,g=>{up(g,15.5,11,OR)}),I('Tip cleaner',17,80,0,0,g=>{bx(g,38,32,8,DK);bx(g,24,24,12,0xc79a45,2,0,8)}),
+ I('Opening tools',-30,2,0,0,g=>{bx(g,10,100,5,SKY);bx(g,10,100,5,SKY,0,-4,6)}),I('Tweezers',-17,-34,0,0,g=>{bx(g,8,118,5,DK)}),I('Cross-over tweezers',-6,-31,0,0,g=>{bx(g,2,130,6,ST,-2,0,0,.03);bx(g,2,130,6,ST,2,0,0,-.03)}),
+ I('Brush',5,-50,0,0,g=>{bx(g,8,80,7,0x3d454c);bx(g,12,24,16,0x222222,0,44)}),I('Prying knife',28,-48,0,0,g=>{bx(g,18,84,12,DK);bx(g,16,34,2,ST,0,58,4)}),I('Super glue, on the prying knife',25,6,12,0,g=>{rod(g,12,34,WH,0,-8);rod(g,8,20,0xffffff,0,18,4)}),
+ I('Cable ties',-22,-18,12.5,0,g=>{for(let i=0;i<6;i++)bx(g,2.2,110,1.5,0xe9e9e2,(i-2.5)*3.2,0,i%2)}),I('Opening picks',-26,-78,8,0,g=>{up(g,11,2,SKY);up(g,11,2,SKY,8,6,2)})]],
 ['Pens','1 x 4','box-4-1-6',0,3,1,4,1,[I('Permanent marker',-13,4,0,0,pen(138,4.5,DK,DK)),I('Paint marker',-2,2,0,0,pen(136,6,0xe8e2cf,0xd1a227)),I('Flux pen',11,-2,0,0,pen(140,6.5,0x2b3f9e,WH)),I('Pencil',5,-20,13,3,g=>{rod(g,3.5,88,0xd9a35c);rod(g,.6,12,DK,0,50,2.9,0)})]],
 ['DM40C meter box','New 4 x 3, to print','box-4-3-6-dm40c',1,0,4,3,2,[I('ALIENTEK DM40C',0,-14.5,0,0,g=>{bx(g,140,83,25,0x33363a);bx(g,76,54,1,0x7fd0ff,-22,0,25);for(const y of[-24,-8,8,24])up(g,5,1.5,y<0?RED:0x111111,56,y,25)}),
  I('Test leads and scope probe',0,45,0,90,g=>{rod(g,4,120,RED,-8);rod(g,4,120,0x111111,1);rod(g,3.5,100,0x777d82,9,6);for(let i=0;i<3;i++){const m=add(g,new THREE.TorusGeometry(10,1.6,8,28),i?0x111111:RED,0,-30+i*22,15)}}),I('Screen wipes, on the meter',44,-14.5,27,0,g=>{bx(g,46,66,1.5,0xffffff,0,0,0,.05);bx(g,46,66,1.5,0xe6ecf5,0,0,1.6,-.04);bx(g,26,18,.4,0x26378c,0,0,3.2,-.04)})]],
@@ -91,7 +92,7 @@ const start=async()=>{
  const mesh=(key,m)=>{const o=new THREE.Mesh(geo[key],m);o.add(new THREE.LineSegments(edge[key],line));return o};
  G.tub.add(mesh('tub',flat(0xfbca12)),mesh('lugs',flat(0xe0a900)));G.lid.add(mesh('lid',flat(0xbfd6e2,.28)),mesh('clips',flat(0x8f9498)));
  const bp=mesh('baseplate-5-4-2',flat(0x8d8a80));bp.position.set(0,62.5,0);G.plates.add(bp,mesh('extension',flat(0x8d8a80)));
- const boxes=B.map((b,i)=>{const[n,,f,a,j,na,nj,l,items]=b,u=new THREE.Group(),c=f==='box-4-3-6-dm40c'?OR:cols[l],o=mesh(f,f==='clear-tray'?flat(0xcfe3ec,.45):flat(c));
+ const boxes=B.map((b,i)=>{const[n,,f,a,j,na,nj,l,items]=b,u=new THREE.Group(),c=/to print/.test(b[1])?OR:cols[l],o=mesh(f,f==='clear-tray'?flat(0xcfe3ec,.45):flat(c));
   if(nj>na)o.rotation.z=Math.PI/2;u.position.set(-100+40*(a+na/2),142.5-40*(j+nj/2),Z[l]);u.add(o);u.userData.i=i;
   for(const t of items){const g=new THREE.Group();g.position.set(t.x,t.y,t.z+6);g.rotation.z=t.a*Math.PI/180;t.f(g);u.add(g);t.o=g;t.top=new THREE.Box3().setFromObject(g).max.z}
   G['l'+l].add(u);return{u,o,c:o.material.color.getHex(),l,b}});
