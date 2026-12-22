@@ -9,90 +9,118 @@ sitemap: false
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--stage:light-dark(#f4f3ef,#1d1c1a);--ink:light-dark(#111,#f6f4ec);--soft:light-dark(#55524a,#bdb8aa);--y:#fbca12}
+:root{color-scheme:light dark;--stage:light-dark(#f4f3ef,#1d1c1a);--ink:light-dark(#111,#f6f4ec);--soft:light-dark(#55524a,#bdb8aa)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.45 Outfit,"Avenir Next",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px}
-main{position:relative;min-height:0;overflow:hidden}canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#tip{position:absolute;left:16px;right:16px;bottom:16px;pointer-events:none}#tip b{display:block;font-size:22px;line-height:1.15}#tip span{color:var(--soft)}
-#msg{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center}
-#msg[hidden]{display:none}
-aside{background:var(--y);color:#111;padding:24px 20px;overflow-y:auto;color-scheme:light}
-h1{font-weight:800;font-size:34px;line-height:1.05;margin:0 0 18px}
-fieldset{border:0;padding:0;margin:0 0 18px}legend,.lab{font-weight:600;padding:0;margin-bottom:6px;display:block}
-.pick{display:grid;gap:4px}.pick label,.lay label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;cursor:pointer}
-.pick label:has(:checked){background:#111;color:#fff}.pick input{accent-color:#fbca12}.lay{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}.lay label{padding:0 4px}
-input[type=checkbox],input[type=radio]{width:20px;height:20px;margin:0;flex:none}.lay input,input[type=range]{accent-color:#111}input[type=range]{width:100%;height:44px;margin:0}
-.btns{display:flex;gap:8px;margin-bottom:20px}button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:2px solid #111;background:none;color:#111;cursor:pointer;flex:1}
-#list button{display:block;width:100%;text-align:left;border:0;border-top:1px solid #0003;border-radius:0;padding:9px 6px;font-weight:400}#list button b{display:block;font-weight:600}
-#list button[aria-pressed=true]{background:#111;color:#fff}#list h2{font-size:18px;margin:18px 0 6px}
-:focus-visible{outline:3px solid #111;outline-offset:2px}.pick label:has(:focus-visible){outline:3px solid #fff}
-p.note{font-size:14px;margin:18px 0 0}
-@media(max-width:660px){html,body{height:auto}body{display:block}main{height:62vh;min-height:360px}aside{overflow:visible}canvas{touch-action:pan-y}}
+body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.4 Outfit,"Avenir Next",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 360px}
+main{position:relative;overflow:hidden}canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}#labels span{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;line-height:20px;padding:0 6px;border-radius:5px;background:#fffffff0;color:#111}
+#labels .box{font-weight:600;font-size:14px;line-height:24px;background:#111;color:#fff}#labels .num{padding:0;width:22px;line-height:22px;border-radius:11px;text-align:center;font-weight:600}
+#msg{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center}#msg[hidden]{display:none}
+aside{background:#fbca12;color:#111;padding:22px 20px;overflow-y:auto;color-scheme:light}
+h1{font-weight:800;font-size:34px;line-height:1.05;margin:0 0 16px}
+fieldset{border:0;padding:0;margin:0 0 10px}legend{position:absolute;clip-path:inset(50%)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pick label{display:grid;place-content:center;min-height:44px;border:2px solid #111;border-radius:10px;font-weight:600;cursor:pointer}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}.pick label:has(:checked){background:#111;color:#fff}
+.lab{font-weight:600;display:block;margin-top:12px}input[type=range]{width:100%;height:44px;margin:0;accent-color:#111}
+.row{display:flex;flex-wrap:wrap;gap:0 18px}.row label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:#111}
+h2{font-size:20px;font-weight:800;margin:18px 0 4px}
+#list button{font:inherit;color:inherit;display:block;width:100%;text-align:left;border:0;border-top:1px solid #0004;background:none;padding:10px 8px;cursor:pointer}
+#list b{display:block}#list small{font-size:14px;display:block}#list ol{margin:2px 0 0;padding:0;list-style:none}#list li{display:flex;gap:8px;font-size:15px}#list i{font-style:normal;font-weight:600;min-width:20px;text-align:right}
+#list button[aria-pressed=true]{background:#111;color:#fff;border-radius:8px}
+:focus-visible,.pick label:has(:focus-visible){outline:3px solid #111;outline-offset:2px}.note{font-size:14px;margin:16px 0 0}[hidden]{display:none!important}
+@media(max-width:700px){html,body{height:auto}body{display:block}main{height:68vh;min-height:400px}aside{overflow:visible}canvas{touch-action:pan-y}}
 </style></head><body>
-<main><canvas id="c" aria-label="3D model of the toolbox. Drag to turn it."></canvas><div id="msg">Loading the model…</div><div id="tip" aria-live="polite"><b id="tn"></b><span id="ts">Drag to turn, scroll or pinch to zoom, tap a box for its contents.</span></div></main>
+<main><canvas id="c" aria-label="3D model of the toolbox. Drag to turn it."></canvas><div id="labels" aria-hidden="true"></div><div id="msg">Loading the model…</div></main>
 <aside><h1>Yellow toolbox layout</h1>
-<fieldset><legend>Layout</legend><div class="pick">
-<label><input type="radio" name="lay" id="lay-new" value="new" checked>Suggested, no meter</label>
-<label><input type="radio" name="lay" id="lay-meter" value="meter">With a Pokit Meter</label>
-<label><input type="radio" name="lay" id="lay-photo" value="photo">As first photographed</label></div></fieldset>
-<label class="lab" for="lift">Lift the layers apart</label><input type="range" id="lift" min="0" max="100" value="45">
-<fieldset><legend>Show</legend><div class="lay" id="show"></div></fieldset>
-<div class="btns"><button id="v-iso">Angle view</button><button id="v-top">From above</button></div>
+<fieldset><legend>View</legend><div class="pick">
+<label><input type="radio" name="v" id="v-all" value="all" checked>Whole box</label><label><input type="radio" name="v" id="v-bottom" value="bottom">Bottom boxes</label>
+<label><input type="radio" name="v" id="v-top" value="top">Top boxes</label><label><input type="radio" name="v" id="v-trays" value="trays">Trays</label></div></fieldset>
+<div id="liftbox"><label class="lab" for="lift">Lift the layers apart</label><input type="range" id="lift" min="0" max="100" value="70"></div>
+<div class="row"><label><input type="checkbox" id="names" checked>Names</label><label><input type="checkbox" id="lid">Lid and clips</label></div>
 <div id="list"></div>
-<p class="note">Boxes, trays and baseplates are the real print files. The tub's depth (96 mm) and rim thickness (4.97 mm) are measured; its other sizes are worked out from photos. The lid and clips are approximate, and the clear tray is a stand-in.</p></aside>
+<p class="note">Orange is the new box to print. The boxes, trays and baseplates are the real print files. The tools are simple stand-ins at about the right size. The tub is partly measured and partly worked out from photos, and the lid, clips and clear tray are approximate.</p></aside>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
 <script>{
-const $=i=>document.getElementById(i),Z={1:3,2:45.4,3:87.8};
-// name, print file, column, row, columns, rows, layer, contents
-const both=[['Baseplate 5 x 4','baseplate-5-4-2',0,0,5,4,0,'Holds the bottom boxes'],['Bit holder 1 x 1','cutout-1-1-6',0,0,1,1,1,'15 Wiha blades'],['Tall 1 x 1','box-1-1-12',0,1,1,1,1,'Empty'],['Tall 1 x 1, pencil','box-1-1-12',4,2,1,1,1,'Pencil and odds and ends'],
-['Handles and knives 2 x 5','box-2-5-6',0,2,2,5,1,'Wiha handles, Knipex pliers wrench, bit ratchet, knives, cross spanner'],['Pens 1 x 4','box-4-1-6',4,3,1,4,1,'Markers, pencil, flux pen'],
-['Mako set 3 x 5','box-3-5-6',0,3,5,3,2,'iFixit Mako 64-bit set'],['Soldering iron 5 x 1','box-5-1-6-low-lip',0,6,5,1,2,'TS101 in its case, with solder reel and spare tips'],
-['Thin tray 5 x 2','tray-2-5-thin',0,4,5,2,3,'10 mm tall'],['Clear tray 5 x 4','clear-tray',0,0,5,4,3,'Printed earlier; shape is a stand-in']];
-const base=[['Pliers 4 x 2','box-4-2-6',1,0,4,2,1,'Knipex cutters and pliers, CHP-170 cutters, bit strip, ruler stop'],['Small parts 2 x 1','box-2-1-6',2,2,2,1,1,'Screws and small parts'],['iFixit tools 2 x 4','box-4-2-6',2,3,2,4,1,'Opening tools, tweezers, brush, glue, cable ties'],
-['Soldering bits 2 x 1','box-2-1-6',0,2,2,1,2,'Solder, wick, tip cleaner'],['Cleaning 2 x 1','box-2-1-6',2,2,2,1,2,'Alcohol and cotton buds']];
-const L={new:[...both,...base,['Wipes 2 x 2','box-2-2-6',1,0,2,2,2,'Screen wipes. The 2 x 2 space beside it is free']],
-meter:[...both,...base,['Wipes 2 x 2','box-2-2-6',1,0,2,2,2,'Screen wipes'],['Pokit Meter 2 x 2','box-2-2-6',3,0,2,2,2,'A second 2 x 2 box, to print. The black disc is Pokit Meter size, 50 mm across and 18 mm thick']],
-photo:[...both,['iFixit tools 4 x 2','box-4-2-6',1,0,4,2,1,'Opening tools, tweezers, brush, glue, cable ties'],['Cotton buds 2 x 1','box-2-1-6',2,2,2,1,1,'Alcohol and cotton buds'],['Pliers 2 x 4','box-4-2-6',2,3,2,4,1,'Cutters, pliers, bit strip, cross spanner, ruler stop'],
-['Empty 2 x 2','box-2-2-6',1,0,2,2,2,'Empty'],['Screws 1 x 2','box-2-1-6',3,0,1,2,2,'Screws'],['Wick 1 x 2','box-2-1-6',4,0,1,2,2,'Solder wick'],['Empty 4 x 1','box-4-1-6',0,2,4,1,2,'Empty']]};
-const layers=[['tub','Tub',1],['plates','Baseplates',1],['l1','Bottom boxes',1],['l2','Top boxes',1],['l3','Trays',1],['lid','Lid and clips',0],['clear','See-through tub',0]];
-$('show').innerHTML=layers.map(([i,n,on])=>'<label><input type="checkbox" id="s-'+i+'"'+(on?' checked':'')+'>'+n+'</label>').join('');
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),Z={1:3,2:45.4,3:87.8};
+const RED=0xc8261e,DK=0x2b2b2b,ST=0xa9adb0,BL=0x1f6fd0,WH=0xf3f1ea,OR=0xff8b3d,YE=0xffb21a,SKY=0x2f8fd6;
+let mat;const add=(g,geo,c,x,y,z,a=0)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.rotation.z=a;g.add(m);return m};
+// w across, l along Y, h up; z is the underside
+const bx=(g,w,l,h,c,x=0,y=0,z=0,a=0)=>add(g,new THREE.BoxGeometry(w,l,h),c,x,y,z+h/2,a);
+const rod=(g,r,l,c,x=0,y=0,z=0,a=0,r2=r)=>add(g,new THREE.CylinderGeometry(r2,r,l,20),c,x,y,z+Math.max(r,r2),a);
+const up=(g,r,h,c,x=0,y=0,z=0,r2=r)=>{const m=add(g,new THREE.CylinderGeometry(r2,r,h,24),c,x,y,z+h/2);m.rotation.x=Math.PI/2;return m};
+const pliers=(L,h,tip)=>g=>{for(const s of[-1,1]){rod(g,4.5,L*.6,h,s*11,-L*.2,1,s*.13);bx(g,8,L*.36,9,0x777b7e,s*(tip/2),L*.3,1,s*(tip>5?.14:.1))}up(g,11,11,0x8d9194,0,L*.15,0)};
+const pen=(L,r,c,cap)=>g=>{rod(g,r,L*.65,c,0,-L*.17);rod(g,r*1.08,L*.35,cap,0,L*.33)};
+// item: name, x, y, z above the box floor, turn in degrees, model
+const I=(n,x,y,z,a,f)=>({n,x,y,z,a,f});
+// box: name, note, print file, column, row, columns, rows, layer, items
+const B=[
+['Bit holder','1 x 1','cutout-1-1-6',0,0,1,1,1,[I('15 Wiha blades',0,0,14,0,g=>{for(let i=0;i<16;i++)if(i!==1){const x=(i%4-1.5)*8,y=(1.5-(i>>2))*8;up(g,2.6,38,RED,x,y);up(g,1.9,16,DK,x,y,38,1)}})]],
+['Tall box, alcohol','Tall 1 x 1','box-1-1-12',0,1,1,1,1,[I('Alcohol bottle',0,0,0,0,g=>{bx(g,27,27,42,0xcfe6ee);up(g,11.5,16,RED,0,0,42)})]],
+['Tall box, cotton buds','Tall 1 x 1','box-1-1-12',0,2,1,1,1,[I('Cotton buds',0,0,0,0,g=>{for(let i=0;i<16;i++){const x=(i%4-1.5)*7,y=((i>>2)-1.5)*7;up(g,1.1,68,WH,x,y);up(g,2.6,10,0xffffff,x,y,66,1.8)}})]],
+['Pliers and bits','4 x 2','box-4-2-6',1,0,4,2,1,[I('Knipex 70-125 side cutters',-12,18,0,90,pliers(125,RED,7)),I('Knipex 20-125 flat-nose pliers',-12,-18,0,-90,pliers(125,RED,3)),I('CHP-170 flush cutters',-14,-1,13,90,pliers(130,0xe03a30,5)),
+ I('Bit strip and Milwaukee holder',60,-6,0,0,g=>{bx(g,13,56,14,DK);for(let i=0;i<8;i++)up(g,2.6,13,ST,0,-23+i*6.6,14);}),I('Ruler stop',60,31,0,0,g=>{bx(g,26,11,16,YE);up(g,6,5,RED,0,0,16)})]],
+['Handles and knives','2 x 5','box-2-5-6',1,2,2,5,1,[I('Wiha handle 283100',-22,8,0,0,g=>{rod(g,15,88,RED,0,-36,0,0,12);rod(g,11,18,YE,0,16);rod(g,6,48,RED,0,48,5)}),I('Knipex 86 03 150 pliers wrench',8,-12,0,0,pliers(150,RED,8)),I('Small Wiha handle',29,-44,0,0,g=>{rod(g,8,72,RED);rod(g,9,20,YE,0,38)}),
+ I('Craft knife',29,46,0,0,pen(100,5,ST,0xdfe8ea)),I('Snap-off knife',4,-30,21,8,g=>{bx(g,24,130,11,BL);bx(g,14,20,4,DK,0,18,11)}),I('Bit ratchet',-24,44,20,0,g=>{bx(g,11,88,9,DK);up(g,10,16,0x444444,0,44)}),I('Cross spanner',10,80,0,0,g=>{rod(g,5,40,ST,0,0,0,Math.PI/2);rod(g,5,32,ST)})]],
+['Soldering supplies','2 x 1','box-2-1-6',3,2,2,1,1,[I('Solder wick',-22,0,0,0,g=>{const m=rod(g,16,9,0xe9e6dc,0,7);rod(g,9,10,0xb87333,0,7,7)}),I('Solder reel',-22,-9,0,0,g=>{rod(g,15,11,OR,0,0);rod(g,5,12,0x777777,0,0,10)}),I('Tip cleaner',17,0,0,0,g=>{bx(g,38,32,8,DK);bx(g,24,24,12,0xc79a45,2,0,8)})]],
+['iFixit tools, glue and ties','2 x 4','box-4-2-6',3,3,2,4,1,[I('Opening tools',-30,22,0,0,g=>{bx(g,10,100,5,SKY);bx(g,10,100,5,SKY,0,-4,6)}),I('Tweezers',-17,-14,0,0,g=>{bx(g,8,118,5,DK)}),I('Cross-over tweezers',-6,-13,0,0,g=>{bx(g,2,130,6,ST,-2,0,0,.03);bx(g,2,130,6,ST,2,0,0,-.03)}),
+ I('Brush',5,-30,0,0,g=>{bx(g,8,80,7,0x3d454c);bx(g,12,24,16,0x222222,0,44)}),I('Prying knife',28,-28,0,0,g=>{bx(g,18,84,12,DK);bx(g,16,34,2,ST,0,58,4)}),I('Super glue',11,64,0,90,g=>{rod(g,12,34,WH,0,-8);rod(g,8,20,0xffffff,0,18,4)}),
+ I('Cable ties',14,-10,17,0,g=>{for(let i=0;i<6;i++)bx(g,2.2,110,1.5,0xe9e9e2,(i-2.5)*3.2,0,i%2)}),I('Opening picks',-26,-58,8,0,g=>{up(g,11,2,SKY);up(g,11,2,SKY,8,6,2)})]],
+['Pens','1 x 4','box-4-1-6',0,3,1,4,1,[I('Permanent marker',-13,4,0,0,pen(138,4.5,DK,DK)),I('Paint marker',-2,2,0,0,pen(136,6,0xe8e2cf,0xd1a227)),I('Flux pen',11,-2,0,0,pen(140,6.5,0x2b3f9e,WH)),I('Pencil',5,-20,13,3,g=>{rod(g,3.5,88,0xd9a35c);rod(g,.6,12,DK,0,50,2.9,0)})]],
+['DM40C meter box','New 4 x 3, to print','box-4-3-6-dm40c',1,0,4,3,2,[I('ALIENTEK DM40C',0,-14.5,0,0,g=>{bx(g,140,83,25,0x33363a);bx(g,76,54,1,0x7fd0ff,-22,0,25);for(const y of[-24,-8,8,24])up(g,5,1.5,y<0?RED:0x111111,56,y,25)}),
+ I('Test leads and scope probe',0,45,0,90,g=>{rod(g,4,120,RED,-8);rod(g,4,120,0x111111,1);rod(g,3.5,100,0x777d82,9,6);for(let i=0;i<3;i++){const m=add(g,new THREE.TorusGeometry(10,1.6,8,28),i?0x111111:RED,0,-30+i*22,15)}}),I('Screen wipes, on the meter',44,-14.5,27,0,g=>{bx(g,46,66,1.5,0xffffff,0,0,0,.05);bx(g,46,66,1.5,0xe6ecf5,0,0,1.6,-.04);bx(g,26,18,.4,0x26378c,0,0,3.2,-.04)})]],
+['iFixit Mako set','3 x 5','box-3-5-6',0,3,5,3,2,[I('Mako 64-bit set',0,0,0,0,g=>{bx(g,178,109,34,0x24272b);bx(g,170,3,.8,SKY,0,-50,34);bx(g,60,18,.8,SKY,0,0,34)})]],
+['Soldering iron','5 x 1','box-5-1-6-low-lip',0,6,5,1,2,[I('TS101 in its white case',0,0,0,0,g=>{bx(g,182,35,38,WH);for(const x of[-55,55])rod(g,3.5,36,0xdedbd0,x,0,36,Math.PI/2)})]],
+['Yellow tray','Thin 5 x 2','tray-2-5-thin',0,4,5,2,3,[I('Loose screws, a size in each square',0,0,-1,0,g=>{for(let i=0;i<10;i++)for(let k=0;k<6;k++){const x=(i%5-2)*40+((k*7)%19)-9,y=((i>>1)%2?0:0)+(i<5?20:-20)+((k*11)%17)-8;rod(g,1+i*.09,7+i*.5,i%2?0x55585b:ST,x,y,0,k*1.1)}})]],
+['Clear tray','5 x 4','clear-tray',0,0,5,4,3,[I('Parts from the job in hand',0,0,-1,0,g=>{bx(g,30,20,2,0x1f7a4d,-40,20);bx(g,14,14,3,DK,-40,20,2);bx(g,20,30,2,0x1f7a4d,0,-20);bx(g,8,8,3,ST,0,-12,2);for(let k=0;k<8;k++)rod(g,1.5,9,k%2?RED:ST,70+(k*9)%20,51+(k*13)%19,0,k)})]]];
+let num=0;const T={1:'Bottom boxes',2:'Top boxes',3:'Trays'},V={all:0,bottom:1,top:2,trays:3};
+for(const l of[1,2,3]){num=0;B.forEach(b=>{if(b[7]===l)b[8].forEach(i=>i.k=++num)})}
 const start=async()=>{
  const data=await (await fetch('geometry.json')).json(),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,geo={},edge={};
  for(const r of data){const q=new Uint16Array(bytes(r.v)),p=new Float32Array(q.length);for(let i=0;i<q.length;i++)p[i]=r.lo[i%3]+q[i]/65535*r.span;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(r.wide?new Uint32Array(bytes(r.f)):new Uint16Array(bytes(r.f)),1));geo[r.key]=g;edge[r.key]=new THREE.EdgesGeometry(g,35)}
- const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,10,4000);
+ const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(15,1,200,9000);
  R.outputEncoding=THREE.sRGBEncoding;R.setPixelRatio(Math.min(devicePixelRatio,2));cam.up.set(0,0,1);
- S.add(new THREE.HemisphereLight(0xffffff,0xa89a78,.62));const d=new THREE.DirectionalLight(0xffffff,.5);d.position.set(-300,-250,600);S.add(d);
- const O=new THREE.OrbitControls(cam,cv);O.maxPolarAngle=Math.PI*.9;O.minDistance=150;O.maxDistance=1600;
- const mat=(c,o=1)=>new THREE.MeshLambertMaterial({color:c,flatShading:true,transparent:o<1,opacity:o,depthWrite:o===1,side:o<1?THREE.DoubleSide:THREE.FrontSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
- const line=new THREE.LineBasicMaterial({color:0x3a2d00,transparent:true,opacity:.42}),cols={0:0x8d8a80,1:0xf5bd00,2:0xffdc55,3:0xffe98f};
+ S.add(new THREE.HemisphereLight(0xffffff,0xd8cfb8,.8));const d=new THREE.DirectionalLight(0xffffff,.5);d.position.set(-300,-250,600);S.add(d);
+ const O=new THREE.OrbitControls(cam,cv);O.minDistance=350;O.maxDistance=5000;O.maxPolarAngle=Math.PI*.9;
+ mat=(c,o=1)=>new THREE.MeshLambertMaterial({color:c,flatShading:o<1||c===undefined,transparent:o<1,opacity:o,depthWrite:o===1,side:o<1?THREE.DoubleSide:THREE.FrontSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+ const flat=(c,o)=>{const m=mat(c,o);m.flatShading=true;return m},line=new THREE.LineBasicMaterial({color:0x3a2d00,transparent:true,opacity:.42}),cols={1:0xf5bd00,2:0xffdc55,3:0xffe98f};
+ THREE.ColorManagement.legacyMode=false;
  const G={};for(const k of['tub','plates','l1','l2','l3','lid']){G[k]=new THREE.Group();S.add(G[k])}
- const put=(k,key,m)=>{const o=new THREE.Mesh(geo[key],m);o.add(new THREE.LineSegments(edge[key],line));G[k].add(o);return o};
- const tub=put('tub','tub',mat(0xfbca12)),tubM=tub.material,tubC=mat(0xfbca12,.18);put('tub','lugs',mat(0xe0a900));put('lid','lid',mat(0xbfd6e2,.28));put('lid','clips',mat(0x8f9498));
- let hits=[],sel=null,cur='new',want=true;const dirty=()=>{want=true};
- const build=()=>{for(const k of['plates','l1','l2','l3'])G[k].clear();hits=[];sel=null;
-  put('plates','extension',mat(cols[0]));
-  L[cur].forEach((b,i)=>{const[n,f,a,j,na,nj,l]=b,o=put(l?'l'+l:'plates',f,f==='clear-tray'?mat(0xcfe3ec,.45):mat(cols[l]));
-   if(nj>na)o.rotation.z=Math.PI/2;o.position.set(-100+40*(a+na/2),142.5-40*(j+nj/2),l?Z[l]:0);o.userData.i=i;hits.push(o);
-   if(n==='Pokit Meter 2 x 2'){const m=new THREE.Mesh(new THREE.CylinderGeometry(25,25,18,48),mat(0x222222));m.rotation.x=Math.PI/2;m.position.z=6+9;o.add(m)}});
-  $('list').innerHTML=[[3,'Trays'],[2,'Top boxes'],[1,'Bottom boxes']].map(([l,t])=>'<h2>'+t+'</h2>'+L[cur].map((b,i)=>b[6]===l?'<button id="b-'+i+'" data-i="'+i+'" aria-pressed="false"><b>'+b[0]+'</b>'+b[7]+'</button>':'').join('')).join('');
-  $('tn').textContent='';$('ts').textContent='Drag to turn, scroll or pinch to zoom, tap a box for its contents.';dirty()};
- const pick=i=>{if(sel){sel.material.emissive.setHex(0);sel.material.color.setHex(sel.userData.c);$('b-'+sel.userData.i)?.setAttribute('aria-pressed','false')}
-  const o=hits.find(h=>h.userData.i===i);if(!o||o===sel){sel=null;$('tn').textContent='';$('ts').textContent='';return dirty()}
-  sel=o;o.userData.c=o.material.color.getHex();o.material.color.setHex(0xff5a1f);$('b-'+i)?.setAttribute('aria-pressed','true');$('tn').textContent=L[cur][i][0];$('ts').textContent=L[cur][i][7];dirty()};
- const lift=()=>{const u=$('lift').value/100;G.plates.position.z=0;G.l1.position.z=110*u;G.l2.position.z=200*u;G.l3.position.z=280*u;G.lid.position.z=350*u;O.target.set(0,0,45+130*u);dirty()};
- const show=()=>{for(const k in G)G[k].visible=$('s-'+k).checked;tub.material=$('s-clear').checked?tubC:tubM;dirty()};
- const view=top=>{const u=$('lift').value/100,k=Math.max(1,1.05/cam.aspect)*(1+.42*u),t=O.target;top?cam.position.set(0,-1,t.z+780*k):cam.position.set(-430*k,-560*k,t.z+400*k);O.update();dirty()};
- const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty()};
- build();size();lift();show();view(false);const ro=new ResizeObserver(size);ro.observe(cv.parentElement);O.addEventListener('change',dirty);
- document.querySelectorAll('[name=lay]').forEach(e=>e.onchange=()=>{cur=e.value;build()});$('lift').oninput=lift;$('show').onchange=show;$('v-iso').onclick=()=>view(false);$('v-top').onclick=()=>view(true);
+ const mesh=(key,m)=>{const o=new THREE.Mesh(geo[key],m);o.add(new THREE.LineSegments(edge[key],line));return o};
+ G.tub.add(mesh('tub',flat(0xfbca12)),mesh('lugs',flat(0xe0a900)));G.lid.add(mesh('lid',flat(0xbfd6e2,.28)),mesh('clips',flat(0x8f9498)));
+ const bp=mesh('baseplate-5-4-2',flat(0x8d8a80));bp.position.set(0,62.5,0);G.plates.add(bp,mesh('extension',flat(0x8d8a80)));
+ const boxes=B.map((b,i)=>{const[n,,f,a,j,na,nj,l,items]=b,u=new THREE.Group(),c=f==='box-4-3-6-dm40c'?OR:cols[l],o=mesh(f,f==='clear-tray'?flat(0xcfe3ec,.45):flat(c));
+  if(nj>na)o.rotation.z=Math.PI/2;u.position.set(-100+40*(a+na/2),142.5-40*(j+nj/2),Z[l]);u.add(o);u.userData.i=i;
+  for(const t of items){const g=new THREE.Group();g.position.set(t.x,t.y,t.z+6);g.rotation.z=t.a*Math.PI/180;t.f(g);u.add(g);t.o=g;t.top=new THREE.Box3().setFromObject(g).max.z}
+  G['l'+l].add(u);return{u,o,c:o.material.color.getHex(),l,b}});
+ let view='all',sel=-1,want=true;const dirty=()=>{want=true},small=()=>cv.clientWidth<560,el=$('labels'),v=new THREE.Vector3();
+ const list=()=>{$('list').innerHTML=[3,2,1].filter(l=>!V[view]||V[view]===l).map(l=>'<h2>'+T[l]+'</h2>'+B.map((b,i)=>b[7]===l?'<button id="b-'+i+'" data-i="'+i+'" aria-pressed="'+(i===sel)+'"><b>'+esc(b[0])+'</b><small>'+esc(b[1])+'</small><ol>'+b[8].map(t=>'<li><i>'+t.k+'</i>'+esc(t.n)+'</li>').join('')+'</ol></button>':'').join('')).join('')};
+ const pick=i=>{sel=i===sel?-1:i;boxes.forEach((b,k)=>b.o.material.color.setHex(k===sel?0xff5a1f:b.c));list();mk();dirty()};
+ let tags=[];const mk=()=>{el.innerHTML='';tags=[];if(!$('names').checked)return;const s=small();
+  for(const x of boxes){if(V[view]?x.l!==V[view]:false)continue;
+   if(!V[view]&&boxes.indexOf(x)!==sel){if(s)continue;const e=document.createElement('span');e.className='box';e.textContent=x.b[0];el.append(e);tags.push({e,o:x.u,z:x.b[2]==='box-1-1-12'?90:x.l===3?10:47})}
+   else for(const t of x.b[8]){const e=document.createElement('span');if(s)e.className='num';e.textContent=s?t.k:t.n;el.append(e);tags.push({e,o:t.o,z:4})}}
+  tags.forEach(t=>{t.w=t.e.offsetWidth;t.h=t.e.offsetHeight});dirty()};
+ const place=()=>{const W=cv.clientWidth,H=cv.clientHeight,done=[];
+  for(const t of tags){t.o.getWorldPosition(v);v.z+=t.z;v.project(cam);t.X=Math.max(4,Math.min(W-t.w-4,(v.x+1)/2*W-t.w/2));t.Y=(1-v.y)/2*H-t.h/2}
+  for(const t of[...tags].sort((a,b)=>a.Y-b.Y)){for(let n=0;n<40;n++){const h=done.find(q=>t.X<q.X+q.w+2&&q.X<t.X+t.w+2&&t.Y<q.Y+q.h+2&&q.Y<t.Y+t.h+2);if(!h)break;t.Y=h.Y+h.h+2.5}done.push(t);t.e.style.transform='translate('+t.X+'px,'+t.Y+'px)'}};
+ const lift=()=>{const u=V[view]?0:$('lift').value/100;G.l1.position.z=120*u;G.l2.position.z=260*u;G.l3.position.z=390*u;G.lid.position.z=470*u;dirty()};
+ const look=()=>{const l=V[view],u=$('lift').value/100,a=cam.aspect,f=Math.tan(7.5*Math.PI/180)*2;
+  G.l2.visible=!l||l>=2;G.l3.visible=!l||l===3;G.lid.visible=$('lid').checked&&!l;$('liftbox').hidden=!!l;$('lid').parentElement.hidden=!!l;lift();
+  if(l){const D=Math.max(330/f,240/f/a);O.target.set(0,0,50);cam.position.set(0,-D*.02,50+D)}
+  else{const h=300+300*u,D=Math.max(h*1.16/f,430/f/a);O.target.set(0,0,45+190*u);cam.position.set(-.5*D,-.66*D,O.target.z+.5*D)}O.update();dirty()};
+ const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();mk();look()};
+ const go=n=>{view=n;sel=-1;boxes.forEach(b=>b.o.material.color.setHex(b.c));$('v-'+n).checked=true;list();look();mk()};
+ const hash=()=>go(location.hash.slice(1)in V?location.hash.slice(1):'all');
+ size();hash();addEventListener('hashchange',hash);const ro=new ResizeObserver(size);ro.observe(cv.parentElement);O.addEventListener('change',dirty);
+ document.querySelectorAll('[name=v]').forEach(e=>e.onchange=()=>go(e.value));$('lift').oninput=look;$('lid').onchange=look;$('names').onchange=mk;
  $('list').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
  let dn;cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;
   const r=cv.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
-  const h=ray.intersectObjects(hits.filter(o=>o.parent.visible),false)[0];if(h)pick(h.object.userData.i)});
- $('msg').hidden=true;(function tick(){requestAnimationFrame(tick);if(want){want=false;R.render(S,cam)}})();
+  let h=ray.intersectObjects(boxes.filter(b=>b.u.parent.visible&&(!V[view]||b.l===V[view])).map(b=>b.u),true).find(q=>q.object.isMesh)?.object;while(h&&h.userData.i===undefined)h=h.parent;if(h)pick(h.userData.i)});
+ document.fonts?.ready.then(mk);$('msg').hidden=true;(function tick(){requestAnimationFrame(tick);if(want){want=false;R.render(S,cam);place()}})();
 };
 start().catch(e=>{$('msg').hidden=false;$('msg').textContent='The 3D model could not load here ('+e.message+').'});
 }</script></body></html>
