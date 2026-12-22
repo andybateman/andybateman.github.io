@@ -1,0 +1,98 @@
+---
+layout: null
+sitemap: false
+---
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Yellow toolbox layout</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#f4f3ef,#1d1c1a);--ink:light-dark(#111,#f6f4ec);--soft:light-dark(#55524a,#bdb8aa);--y:#fbca12}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.45 Outfit,"Avenir Next",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+main{position:relative;min-height:0;overflow:hidden}canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#tip{position:absolute;left:16px;right:16px;bottom:16px;pointer-events:none}#tip b{display:block;font-size:22px;line-height:1.15}#tip span{color:var(--soft)}
+#msg{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center}
+#msg[hidden]{display:none}
+aside{background:var(--y);color:#111;padding:24px 20px;overflow-y:auto;color-scheme:light}
+h1{font-weight:800;font-size:34px;line-height:1.05;margin:0 0 18px}
+fieldset{border:0;padding:0;margin:0 0 18px}legend,.lab{font-weight:600;padding:0;margin-bottom:6px;display:block}
+.pick{display:grid;gap:4px}.pick label,.lay label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;cursor:pointer}
+.pick label:has(:checked){background:#111;color:#fff}.pick input{accent-color:#fbca12}.lay{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}.lay label{padding:0 4px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;margin:0;flex:none}.lay input,input[type=range]{accent-color:#111}input[type=range]{width:100%;height:44px;margin:0}
+.btns{display:flex;gap:8px;margin-bottom:20px}button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:2px solid #111;background:none;color:#111;cursor:pointer;flex:1}
+#list button{display:block;width:100%;text-align:left;border:0;border-top:1px solid #0003;border-radius:0;padding:9px 6px;font-weight:400}#list button b{display:block;font-weight:600}
+#list button[aria-pressed=true]{background:#111;color:#fff}#list h2{font-size:18px;margin:18px 0 6px}
+:focus-visible{outline:3px solid #111;outline-offset:2px}.pick label:has(:focus-visible){outline:3px solid #fff}
+p.note{font-size:14px;margin:18px 0 0}
+@media(max-width:660px){html,body{height:auto}body{display:block}main{height:62vh;min-height:360px}aside{overflow:visible}canvas{touch-action:pan-y}}
+</style></head><body>
+<main><canvas id="c" aria-label="3D model of the toolbox. Drag to turn it."></canvas><div id="msg">Loading the model…</div><div id="tip" aria-live="polite"><b id="tn"></b><span id="ts">Drag to turn, scroll or pinch to zoom, tap a box for its contents.</span></div></main>
+<aside><h1>Yellow toolbox layout</h1>
+<fieldset><legend>Layout</legend><div class="pick">
+<label><input type="radio" name="lay" id="lay-new" value="new" checked>Suggested, no meter</label>
+<label><input type="radio" name="lay" id="lay-meter" value="meter">With a Pokit Meter</label>
+<label><input type="radio" name="lay" id="lay-photo" value="photo">As first photographed</label></div></fieldset>
+<label class="lab" for="lift">Lift the layers apart</label><input type="range" id="lift" min="0" max="100" value="45">
+<fieldset><legend>Show</legend><div class="lay" id="show"></div></fieldset>
+<div class="btns"><button id="v-iso">Angle view</button><button id="v-top">From above</button></div>
+<div id="list"></div>
+<p class="note">Boxes, trays and baseplates are the real print files. The tub's depth (96 mm) and rim thickness (4.97 mm) are measured; its other sizes are worked out from photos. The lid and clips are approximate, and the clear tray is a stand-in.</p></aside>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
+<script>{
+const $=i=>document.getElementById(i),Z={1:3,2:45.4,3:87.8};
+// name, print file, column, row, columns, rows, layer, contents
+const both=[['Baseplate 5 x 4','baseplate-5-4-2',0,0,5,4,0,'Holds the bottom boxes'],['Bit holder 1 x 1','cutout-1-1-6',0,0,1,1,1,'15 Wiha blades'],['Tall 1 x 1','box-1-1-12',0,1,1,1,1,'Empty'],['Tall 1 x 1, pencil','box-1-1-12',4,2,1,1,1,'Pencil and odds and ends'],
+['Handles and knives 2 x 5','box-2-5-6',0,2,2,5,1,'Wiha handles, Knipex pliers wrench, bit ratchet, knives, cross spanner'],['Pens 1 x 4','box-4-1-6',4,3,1,4,1,'Markers, pencil, flux pen'],
+['Mako set 3 x 5','box-3-5-6',0,3,5,3,2,'iFixit Mako 64-bit set'],['Soldering iron 5 x 1','box-5-1-6-low-lip',0,6,5,1,2,'TS101 in its case, with solder reel and spare tips'],
+['Thin tray 5 x 2','tray-2-5-thin',0,4,5,2,3,'10 mm tall'],['Clear tray 5 x 4','clear-tray',0,0,5,4,3,'Printed earlier; shape is a stand-in']];
+const base=[['Pliers 4 x 2','box-4-2-6',1,0,4,2,1,'Knipex cutters and pliers, CHP-170 cutters, bit strip, ruler stop'],['Small parts 2 x 1','box-2-1-6',2,2,2,1,1,'Screws and small parts'],['iFixit tools 2 x 4','box-4-2-6',2,3,2,4,1,'Opening tools, tweezers, brush, glue, cable ties'],
+['Soldering bits 2 x 1','box-2-1-6',0,2,2,1,2,'Solder, wick, tip cleaner'],['Cleaning 2 x 1','box-2-1-6',2,2,2,1,2,'Alcohol and cotton buds']];
+const L={new:[...both,...base,['Wipes 2 x 2','box-2-2-6',1,0,2,2,2,'Screen wipes. The 2 x 2 space beside it is free']],
+meter:[...both,...base,['Wipes 2 x 2','box-2-2-6',1,0,2,2,2,'Screen wipes'],['Pokit Meter 2 x 2','box-2-2-6',3,0,2,2,2,'A second 2 x 2 box, to print. The black disc is Pokit Meter size, 50 mm across and 18 mm thick']],
+photo:[...both,['iFixit tools 4 x 2','box-4-2-6',1,0,4,2,1,'Opening tools, tweezers, brush, glue, cable ties'],['Cotton buds 2 x 1','box-2-1-6',2,2,2,1,1,'Alcohol and cotton buds'],['Pliers 2 x 4','box-4-2-6',2,3,2,4,1,'Cutters, pliers, bit strip, cross spanner, ruler stop'],
+['Empty 2 x 2','box-2-2-6',1,0,2,2,2,'Empty'],['Screws 1 x 2','box-2-1-6',3,0,1,2,2,'Screws'],['Wick 1 x 2','box-2-1-6',4,0,1,2,2,'Solder wick'],['Empty 4 x 1','box-4-1-6',0,2,4,1,2,'Empty']]};
+const layers=[['tub','Tub',1],['plates','Baseplates',1],['l1','Bottom boxes',1],['l2','Top boxes',1],['l3','Trays',1],['lid','Lid and clips',0],['clear','See-through tub',0]];
+$('show').innerHTML=layers.map(([i,n,on])=>'<label><input type="checkbox" id="s-'+i+'"'+(on?' checked':'')+'>'+n+'</label>').join('');
+const start=async()=>{
+ const data=await (await fetch('geometry.json')).json(),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,geo={},edge={};
+ for(const r of data){const q=new Uint16Array(bytes(r.v)),p=new Float32Array(q.length);for(let i=0;i<q.length;i++)p[i]=r.lo[i%3]+q[i]/65535*r.span;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(r.wide?new Uint32Array(bytes(r.f)):new Uint16Array(bytes(r.f)),1));geo[r.key]=g;edge[r.key]=new THREE.EdgesGeometry(g,35)}
+ const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,10,4000);
+ R.outputEncoding=THREE.sRGBEncoding;R.setPixelRatio(Math.min(devicePixelRatio,2));cam.up.set(0,0,1);
+ S.add(new THREE.HemisphereLight(0xffffff,0xa89a78,.62));const d=new THREE.DirectionalLight(0xffffff,.5);d.position.set(-300,-250,600);S.add(d);
+ const O=new THREE.OrbitControls(cam,cv);O.maxPolarAngle=Math.PI*.9;O.minDistance=150;O.maxDistance=1600;
+ const mat=(c,o=1)=>new THREE.MeshLambertMaterial({color:c,flatShading:true,transparent:o<1,opacity:o,depthWrite:o===1,side:o<1?THREE.DoubleSide:THREE.FrontSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+ const line=new THREE.LineBasicMaterial({color:0x3a2d00,transparent:true,opacity:.42}),cols={0:0x8d8a80,1:0xf5bd00,2:0xffdc55,3:0xffe98f};
+ const G={};for(const k of['tub','plates','l1','l2','l3','lid']){G[k]=new THREE.Group();S.add(G[k])}
+ const put=(k,key,m)=>{const o=new THREE.Mesh(geo[key],m);o.add(new THREE.LineSegments(edge[key],line));G[k].add(o);return o};
+ const tub=put('tub','tub',mat(0xfbca12)),tubM=tub.material,tubC=mat(0xfbca12,.18);put('tub','lugs',mat(0xe0a900));put('lid','lid',mat(0xbfd6e2,.28));put('lid','clips',mat(0x8f9498));
+ let hits=[],sel=null,cur='new',want=true;const dirty=()=>{want=true};
+ const build=()=>{for(const k of['plates','l1','l2','l3'])G[k].clear();hits=[];sel=null;
+  put('plates','extension',mat(cols[0]));
+  L[cur].forEach((b,i)=>{const[n,f,a,j,na,nj,l]=b,o=put(l?'l'+l:'plates',f,f==='clear-tray'?mat(0xcfe3ec,.45):mat(cols[l]));
+   if(nj>na)o.rotation.z=Math.PI/2;o.position.set(-100+40*(a+na/2),142.5-40*(j+nj/2),l?Z[l]:0);o.userData.i=i;hits.push(o);
+   if(n==='Pokit Meter 2 x 2'){const m=new THREE.Mesh(new THREE.CylinderGeometry(25,25,18,48),mat(0x222222));m.rotation.x=Math.PI/2;m.position.z=6+9;o.add(m)}});
+  $('list').innerHTML=[[3,'Trays'],[2,'Top boxes'],[1,'Bottom boxes']].map(([l,t])=>'<h2>'+t+'</h2>'+L[cur].map((b,i)=>b[6]===l?'<button id="b-'+i+'" data-i="'+i+'" aria-pressed="false"><b>'+b[0]+'</b>'+b[7]+'</button>':'').join('')).join('');
+  $('tn').textContent='';$('ts').textContent='Drag to turn, scroll or pinch to zoom, tap a box for its contents.';dirty()};
+ const pick=i=>{if(sel){sel.material.emissive.setHex(0);sel.material.color.setHex(sel.userData.c);$('b-'+sel.userData.i)?.setAttribute('aria-pressed','false')}
+  const o=hits.find(h=>h.userData.i===i);if(!o||o===sel){sel=null;$('tn').textContent='';$('ts').textContent='';return dirty()}
+  sel=o;o.userData.c=o.material.color.getHex();o.material.color.setHex(0xff5a1f);$('b-'+i)?.setAttribute('aria-pressed','true');$('tn').textContent=L[cur][i][0];$('ts').textContent=L[cur][i][7];dirty()};
+ const lift=()=>{const u=$('lift').value/100;G.plates.position.z=0;G.l1.position.z=110*u;G.l2.position.z=200*u;G.l3.position.z=280*u;G.lid.position.z=350*u;O.target.set(0,0,45+130*u);dirty()};
+ const show=()=>{for(const k in G)G[k].visible=$('s-'+k).checked;tub.material=$('s-clear').checked?tubC:tubM;dirty()};
+ const view=top=>{const u=$('lift').value/100,k=Math.max(1,1.05/cam.aspect)*(1+.42*u),t=O.target;top?cam.position.set(0,-1,t.z+780*k):cam.position.set(-430*k,-560*k,t.z+400*k);O.update();dirty()};
+ const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty()};
+ build();size();lift();show();view(false);const ro=new ResizeObserver(size);ro.observe(cv.parentElement);O.addEventListener('change',dirty);
+ document.querySelectorAll('[name=lay]').forEach(e=>e.onchange=()=>{cur=e.value;build()});$('lift').oninput=lift;$('show').onchange=show;$('v-iso').onclick=()=>view(false);$('v-top').onclick=()=>view(true);
+ $('list').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
+ let dn;cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;
+  const r=cv.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
+  const h=ray.intersectObjects(hits.filter(o=>o.parent.visible),false)[0];if(h)pick(h.object.userData.i)});
+ $('msg').hidden=true;(function tick(){requestAnimationFrame(tick);if(want){want=false;R.render(S,cam)}})();
+};
+start().catch(e=>{$('msg').hidden=false;$('msg').textContent='The 3D model could not load here ('+e.message+').'});
+}</script></body></html>

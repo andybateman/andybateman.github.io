@@ -5,6 +5,7 @@ All notable changes to the Andy Bateman Personal Website project are documented 
 ## [Unreleased]
 
 ### Added
+- **`/toolbox/`** (2026-12-23): 3D viewer of the yellow toolbox and its printed boxes and trays (three.js r147 from jsDelivr, meshes in `geometry.json`). Source: `Tub_Model/Viewer/` in the Quests project `20250613_Toolbox_Gridfinity_Bits`. Unlisted: no links to it, `sitemap: false` in its front matter, `noindex` in the page.
 - **`/glenn50/`** (2026-12-18): Glenn's 50th birthday page, a single self-contained HTML file built in the Quests project `20261218_Glenn_50th_Birthday` (edit `site/template.html` there and run `build.py --deploy`, never this copy). Unlisted: no links to it, `sitemap: false` in its front matter, `noindex` in the page.
 
 ### Changed
