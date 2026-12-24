@@ -5,6 +5,7 @@ All notable changes to the Andy Bateman Personal Website project are documented 
 ## [Unreleased]
 
 ### Added
+- **`/christmas/`** (2026-12-24): Stem by Stem, a cut-paper protea bouquet that arranges itself in a jar as you scroll; one self-contained HTML file. Source: `Projects/20261224_Art/Site/` in the Quests project `20261224_Edlin_Christmas` (edit it there, then copy it here with the front matter and `noindex`). Unlisted: no links to it, `sitemap: false` in its front matter, `noindex` in the page.
 - **`/toolbox/`** (2026-12-23): 3D viewer of the yellow toolbox and its printed boxes and trays (three.js r147 from jsDelivr, meshes in `geometry.json`). Remade the same day: a view for each layer with every tool modelled and named in its box, a box for a DM40C meter and a place for calipers. Source: `Tub_Model/Viewer/` in the Quests project `20250613_Toolbox_Gridfinity_Bits`. Unlisted: no links to it, `sitemap: false` in its front matter, `noindex` in the page.
 - **`/glenn50/`** (2026-12-18): Glenn's 50th birthday page, a single self-contained HTML file built in the Quests project `20261218_Glenn_50th_Birthday` (edit `site/template.html` there and run `build.py --deploy`, never this copy). Unlisted: no links to it, `sitemap: false` in its front matter, `noindex` in the page.
 

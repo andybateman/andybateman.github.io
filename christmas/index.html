@@ -1,0 +1,151 @@
+---
+layout: null
+sitemap: false
+---
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stem by stem</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light}
+html,body{margin:0;background:#f5c23e}
+main{height:1000vh;position:relative;overflow-x:clip}
+canvas{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<main>
+<h1 class="sr">Stem by stem</h1>
+<canvas id="c" role="img" aria-label="A cut-paper jar on a table. As you scroll it fills with water, then eucalyptus, waxflower, sea holly, a pincushion and a king protea, and a ribbon ties round it."></canvas>
+</main>
+<script>
+{
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const C = {wall: '#f5c23e', sun: '#fbdc7c', table: '#17595a', tableEdge: '#22706d', crim: '#c3123f', crimDk: '#8d0a35', crimLt: '#e2355a', blush: '#f6b9b4',
+  lilac: '#dcc3dc', lilacDk: '#a884b4', olive: '#8d8434', coral: '#f4512c', coralDk: '#c9301f', tip: '#ffd9a0', violet: '#a03fae', violetLt: '#cf6fcf', plum: '#4c1650',
+  euc: '#2f7a62', eucDk: '#1f5c4e', leaf: '#8fae4b', leafLt: '#c3cf73', ink: '#27304f', steel: '#54699a', gold: '#e08e1b', stem: '#3d6b3c', stemDk: '#6b3a2e', ribbon: '#231528'};
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, R = (a, b) => a + (b - a) * rnd();
+const clamp = x => x < 0 ? 0 : x > 1 ? 1 : x, part = (t, a, b) => clamp((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k;
+const out = x => 1 - (1 - x) ** 3, back = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.1 * (x - 1) ** 3 + 1.1 * (x - 1) ** 2, soft = x => x * x * (3 - 2 * x);
+const TAU = Math.PI * 2, rad = d => d * Math.PI / 180;
+
+// ---- shapes, all pointing up from 0,0 and cut slightly unevenly
+const blade = (len, w, fat = .45) => { const a = R(.88, 1.1), b = R(.88, 1.1), p = new Path2D();
+  p.moveTo(-w * .22, 0); p.bezierCurveTo(-w * a, -len * fat * .6, -w * .8 * a, -len * (fat + .3), R(-.3, .3), -len); p.bezierCurveTo(w * .8 * b, -len * (fat + .3), w * b, -len * fat * .6, w * .22, 0); p.closePath(); return p; };
+const half = (len, w) => { const p = new Path2D(); p.moveTo(0, 0); p.lineTo(0, -len * .93); p.bezierCurveTo(w * .7, -len * .75, w * .9, -len * .27, w * .2, 0); p.closePath(); return p; };
+const blossom = r => { const p = new Path2D(), o = R(0, 1); for (let i = 0; i < 5; i++) { const a = (i + o) / 5 * TAU; p.moveTo(0, 0); p.ellipse(Math.cos(a) * r * .55, Math.sin(a) * r * .55, r * .5, r * .4, a, 0, TAU); } return p; };
+const disc = r => { const p = new Path2D(), n = 9; for (let i = 0; i < n; i++) { const a = i / n * TAU, q = r * R(.94, 1.05); p[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } p.closePath(); return p; };
+
+// ---- drawing: every piece of paper has a hard shadow that gets longer while the piece is off the sheet
+let sc = 1, ox = 0, oy = 0;
+const put = (path, fill, x, y, rot = 0, sx = 1, sy = sx, lift = 0, shade = true) => {
+  if (sx <= .01 || sy <= .01) return;
+  const c = Math.cos(rot), s = Math.sin(rot), m = (dx, dy) => g.setTransform(sc * c * sx, sc * s * sx, -sc * s * sy, sc * c * sy, ox + (x + dx) * sc, oy + (y + dy) * sc);
+  if (shade) { const d = .7 + lift * 5; m(d, d * 1.25); g.fillStyle = `rgba(52,14,40,${.26 - lift * .1})`; g.fill(path); }
+  m(0, 0); g.fillStyle = fill; g.fill(path);
+};
+const line = (path, col, w, sh = true) => { g.lineCap = 'round'; if (sh) { g.setTransform(sc, 0, 0, sc, ox + .6 * sc, oy + .8 * sc); g.strokeStyle = 'rgba(52,14,40,.22)'; g.lineWidth = w; g.stroke(path); } g.setTransform(sc, 0, 0, sc, ox, oy); g.strokeStyle = col; g.lineWidth = w; g.stroke(path); };
+
+// ---- the plants. Each drops from above between t0 and t0+DROP, then opens until t1
+const DROP = .05, RIM = 121, FOOT = 161;
+const stemPath = (bx, rx, hx, hy) => { const p = new Path2D(); p.moveTo(bx, FOOT); p.lineTo(rx, RIM); p.quadraticCurveTo(rx + (rx - bx) * .7, mix(RIM, hy, .45), hx, hy); return p; };
+const along = (rx, bx, hx, hy, k) => { const cx = rx + (rx - bx) * .7, cy = mix(RIM, hy, .45), q = 1 - k; return [q * q * rx + 2 * q * k * cx + k * k * hx, q * q * RIM + 2 * q * k * cy + k * k * hy, Math.atan2(2 * q * (cy - RIM) + 2 * k * (hy - cy), 2 * q * (cx - rx) + 2 * k * (hx - cx)) + Math.PI / 2]; };
+const plants = [], plant = (t0, t1, bx, rx, hx, hy, col, w, head) => plants.push({t0, t1, stem: stemPath(bx, rx, hx, hy), col, w, hx, hy, tilt: (hx < 50 ? -1 : 1) * .22, head});
+
+const euc = (t0, t1, bx, rx, hx, hy, n) => { const L = Array.from({length: n}, (_, i) => { const k = mix(.22, 1, i / (n - 1)), [x, y, a] = along(rx, bx, hx, hy, k), side = i === n - 1 ? 0 : i % 2 ? 1 : -1, len = R(17, 21) * mix(1, .8, k); return {x, y, a: a + side * R(.75, .95), len, p: blade(len, 3.4), q: half(len, 3.2), i}; });
+  plant(t0, t1, bx, rx, hx, hy, C.stem, 1.1, o => L.forEach(l => { const e = back(part(o, l.i / n * .7, l.i / n * .7 + .3)); put(l.p, C.euc, l.x, l.y, l.a, e, mix(.3, 1, e) * (e > .01), 1 - clamp(e)); put(l.q, C.eucDk, l.x, l.y, l.a, e, e, 0, false); })); };
+const wax = (t0, t1, bx, rx, hx, hy, r) => { const n = Math.round(r * 2.5), F = Array.from({length: n}, (_, i) => { const a = i * 2.39996, d = Math.sqrt((i + .4) / n) * r; const q = R(2.3, 3.1); return {x: hx + Math.cos(a) * d * 1.08, y: hy + Math.sin(a) * d, p: blossom(q), c: disc(q * .3), f: rnd() < .4 ? C.violetLt : C.violet, i}; }).reverse(), base = disc(r * .86);
+  plant(t0, t1, bx, rx, hx, hy, C.stemDk, .9, o => { put(base, C.plum, hx, hy, 0, out(part(o, 0, .3))); F.forEach((f, j) => { const s = j / n * .72, e = back(part(o, s, s + .28)); put(f.p, f.f, f.x, f.y, (1 - e) * 2, e, e, 1 - clamp(e)); put(f.c, C.plum, f.x, f.y, 0, e, e, 0, false); }); }); };
+const holly = (t0, t1, bx, rx, hx, hy, r) => { const S = Array.from({length: 13}, (_, i) => ({a: i / 13 * TAU + R(-.1, .1), p: blade(r * R(1.9, 2.5), r * .22, .3), i})), core = disc(r), dots = Array.from({length: 16}, (_, i) => { const a = i * 2.4, d = Math.sqrt(i / 16) * r * .85; return [Math.cos(a) * d, Math.sin(a) * d]; }), dot = blade(1.5, .5);
+  plant(t0, t1, bx, rx, hx, hy, C.ink, .8, o => { S.forEach(s => { const e = back(part(o, s.i / 13 * .5, s.i / 13 * .5 + .4)); put(s.p, s.i % 2 ? C.steel : C.ink, hx, hy, s.a - (1 - e) * 1.5, e, e, (1 - clamp(e)) * .5); }); const e = out(part(o, 0, .3)); put(core, C.ink, hx, hy, 0, e); dots.forEach(d => put(dot, C.steel, hx + d[0] * e, hy + d[1] * e, Math.atan2(d[1], d[0]) + Math.PI / 2, part(o, .4, .7), undefined, 0, false)); }); };
+
+euc(.11, .22, 58, 46, 6, 54, 8);
+euc(.15, .26, 42, 55, 95, 50, 8);
+{ // leucadendron: a loose green rosette
+  const hx = 21, hy = 67, L = Array.from({length: 26}, (_, i) => { const ring = i < 11 ? 0 : i < 20 ? 1 : 2, n = [11, 9, 6][ring], len = [19, 14, 9][ring] * R(.92, 1.08); return {a: (i - [0, 11, 20][ring]) / n * TAU + ring * .3 + R(-.08, .08), p: blade(len, len * .17), q: half(len, len * .15), f: ring ? ring > 1 ? '#e3dc93' : C.leafLt : C.leaf, i}; });
+  plant(.24, .36, 60, 45, hx, hy, C.stem, 1.6, o => L.forEach(l => { const s = l.i / 26 * .66, e = back(part(o, s, s + .3)); put(l.p, l.f, hx, hy, l.a - (1 - e) * .9, e, e, 1 - clamp(e)); put(l.q, 'rgba(60,80,30,.2)', hx, hy, l.a - (1 - e) * .9, e, e, 0, false); }));
+}
+{ // seed pods
+  const hx = 90, hy = 30, P = Array.from({length: 9}, (_, i) => { const [x, y, a] = along(56, 40, hx, hy, .5 + i * .0625); return {x, y, a: a + (i === 8 ? 0 : i % 2 ? 1 : -1) * .8, p: blade(R(7, 9), 2.1), i}; });
+  plant(.30, .38, 40, 56, hx, hy, C.gold, .8, o => P.forEach(l => { const e = back(part(o, l.i * .08, l.i * .08 + .3)); put(l.p, C.gold, l.x, l.y, l.a, e, e, 1 - clamp(e)); }));
+}
+wax(.35, .43, 57, 46, 24, 33, 9.5);
+wax(.38, .46, 40, 55, 86, 79, 13);
+wax(.41, .48, 60, 45, 13, 92, 11);
+wax(.44, .51, 44, 54, 78, 102, 11.5);
+wax(.47, .54, 54, 48, 32, 108, 10.5);
+holly(.50, .56, 59, 45, 7, 72, 4.2);
+holly(.52, .58, 58, 46, 10, 44, 3.7);
+holly(.54, .60, 43, 54, 94, 100, 3.7);
+{ // pincushion: ribbons of paper springing out of a dark heart
+  const hx = 64, hy = 42, N = 46, core = disc(8), inner = Array.from({length: 34}, (_, i) => { const d = Math.sqrt((i + .5) / 34) * 11, a = i * 2.39996; return {x: Math.cos(a) * d, y: Math.sin(a) * d, a: a + Math.PI / 2, p: blade(R(6, 8), 1), k: i / 34}; }).reverse(), L = Array.from({length: N}, (_, i) => { const row = i % 2, a = rad(mix(-128, 128, i / (N - 1))) + R(-.03, .03), len = row ? R(24, 27) : R(18, 21), w = .95, p = new Path2D(), c = R(3, 5) * (a > 0 ? 1 : -1) * .9;
+      p.moveTo(-w, 0); p.quadraticCurveTo(-w + c, -len * .6, -w * .7, -len); p.lineTo(w * .7, -len); p.quadraticCurveTo(w + c, -len * .6, w, 0); p.closePath(); return {a, p, len, row, i, k: Math.abs(i - N / 2) / N * 2}; }).sort((a, b) => b.row - a.row), knob = disc(1.35);
+  plant(.58, .69, 46, 52, hx, hy, C.stem, 2, o => { L.forEach(l => { const s = l.k * .45 + (l.row ? 0 : .12), e = back(part(o, s, s + .38)), a = l.a * mix(.15, 1, clamp(e)); put(l.p, l.row ? C.coralDk : C.coral, hx, hy, a, 1, Math.max(.12, e), (1 - clamp(e)) * .4); put(knob, C.tip, hx + Math.sin(a) * l.len * e, hy - Math.cos(a) * l.len * e, 0, clamp(e), undefined, 0, false); }); put(core, C.coralDk, hx, hy, 0, out(part(o, 0, .3))); inner.forEach((q, i) => { const e = back(part(o, .3 + q.k * .4, .6 + q.k * .4)); put(q.p, i % 3 ? C.coral : C.gold, hx + q.x * .8, hy + q.y * .8, q.a, e, e, 0); }); });
+}
+{ // king protea: arrives as a closed bud, then the petals hinge down one by one
+  const hx = 48, hy = 93, row = (n, spread, len, w, t0, t1, front) => Array.from({length: n}, (_, i) => { const k = n > 1 ? i / (n - 1) * 2 - 1 : 0, l = len * R(.94, 1.05) * (1 - k * k * .1); return {a: rad(k * spread), shut: k * .13, p: blade(l, w, .5), q: half(l, w), b: blade(l * .5, w * .55, .4), s: mix(t0, t1, Math.abs(k) * .8 + (k > 0 ? .12 : 0)), dur: .2, k, front}; }).sort((a, b) => Math.abs(a.k) - Math.abs(b.k)).reverse();
+  const rows = [row(11, 122, 48, 5.6, .16, .56), row(10, 104, 39, 5.6, .30, .68)], front = row(7, 74, 21, 5.4, .55, .80, true);
+  const egg = new Path2D(); egg.moveTo(-13.5, 0); egg.bezierCurveTo(-17, -15, -9, -31, 0, -31.5); egg.bezierCurveTo(9, -31, 17, -15, 13.5, 0); egg.quadraticCurveTo(0, 8, -13.5, 0);
+  const ribs = Array.from({length: 13}, (_, i) => { const k = (i - 6) / 6, p = new Path2D(), e = 1 - Math.abs(k) * .12; p.moveTo(k * 13 - .8, -7 - (i % 2) * 3 - (1 - k * k) * -3); p.quadraticCurveTo(k * 14.5, -22 * e, k * 2.2, -30); p.quadraticCurveTo(k * 13, -20 * e, k * 13 + .8, -7 - (i % 2) * 3 - (1 - k * k) * -3); p.closePath(); return p; });
+  const fringe = new Path2D(); fringe.moveTo(-14.6, -8); for (let i = 0; i <= 12; i++) { const x = mix(-14.6, 14.6, i / 12), y = -8 + (1 - (x / 15) ** 2) * 4; fringe.lineTo(x, y); if (i < 12) fringe.lineTo(x + 1.2, y + 3); } fringe.quadraticCurveTo(13, 8, 0, 9); fringe.quadraticCurveTo(-13, 8, -14.6, -8);
+  const petal = (o, l, y, flip) => { const e = back(part(o, l.s, l.s + l.dur)), a = mix(l.shut, l.a, e), lift = Math.sin(Math.PI * part(o, l.s, l.s + l.dur)); put(l.p, flip ? C.crimLt : C.crim, hx, y, a, 1, flip ? mix(.4, 1, clamp(e)) : 1, lift); put(l.q, C.crimDk, hx, y, a, l.a < 0 ? -1 : 1, 1, 0, false); drawHalf(l, hx, y, a); put(l.b, C.blush, hx, y, a, 1, 1, 0, false); };
+  const drawHalf = (l, x, y, a) => { if (l.a < 0) { g.setTransform(-sc * Math.cos(a), -sc * Math.sin(a), -sc * Math.sin(a), sc * Math.cos(a), ox + x * sc, oy + y * sc); g.fillStyle = C.crimDk; g.fill(l.q); } };
+  plant(.67, .92, 52, 50, hx, hy, C.stemDk, 3, o => {
+    rows.forEach(r => r.forEach(l => petal(o, l, hy, false)));
+    const e = out(part(o, .28, .62)); if (e > 0) put(egg, C.lilac, hx, hy - 1, 0, mix(.2, 1, e), mix(.2, 1, e)); if (e > .02) { ribs.forEach((p, i) => put(p, i % 2 ? C.lilacDk : '#c6a3cc', hx, hy - 1, 0, mix(.2, 1, e), mix(.2, 1, e), 0, false)); put(fringe, C.olive, hx, hy - 1, 0, mix(.2, 1, e), mix(.2, 1, e), 0, false); }
+    front.forEach(l => { const e2 = back(part(o, l.s, l.s + .2)); if (e2 > 0) { const a = l.a * 1.25, y = hy + 13 - Math.abs(l.k) * 4, x = hx + l.k * 9; put(l.p, C.crimLt, x, y, a, e2, e2, 1 - clamp(e2)); put(l.b, C.blush, x, y, a, e2, e2, 0, false); } });
+  });
+  plants.at(-1).tilt = .04;
+}
+
+// ---- jar, table, ribbon
+const jar = new Path2D('M37.5 119 L62.5 119 L62.5 125 Q68.5 128 68.5 135 L68.5 160 Q68.5 166 62 166 L38 166 Q31.5 166 31.5 160 L31.5 135 Q31.5 128 37.5 125 Z');
+const lip = new Path2D('M36 117.5 H64 Q65 119.5 64 121.5 H36 Q35 119.5 36 117.5 Z'), shine = new Path2D('M35.5 137 Q36 132 39 131 L40.6 132 Q38.6 135 38.6 139 L38.6 156 L35.5 158 Z'), shine2 = new Path2D('M63.5 138 L65 137 L65 150 L63.5 151 Z');
+const band = new Path2D('M36.6 121.6 Q50 125 63.4 121.6 L63.6 126.6 Q50 130 36.4 126.6 Z'), loop = new Path2D('M0 0 C-4 -9 -17 -10 -17 -3 C-17 4 -5 4 0 0 Z'), hole = new Path2D('M-4 -1 C-7 -5 -13.5 -6 -13.5 -2.6 C-13.5 .6 -7 1 -4 -1 Z'), knot = new Path2D('M-3 -3.4 L3 -2.8 L3.4 3 L-2.6 3.4 Z');
+const tail = new Path2D('M-2 0 L2 0 C4 10 1 16 4 25 L.6 22.6 L-3 25.6 C-5 16 -1 10 -2 0 Z');
+const sunP = new Path2D(); sunP.arc(0, 0, 1, 0, TAU);
+
+const grain = (() => { const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d'), d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v > .5 ? 255 : 40; d.data[i + 3] = Math.abs(v - .5) * 26; } x.putImageData(d, 0, 0); return c; })();
+let W = 0, H = 0, tex;
+const size = () => { const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w === W && h === H || !w || !h) return; W = cv.width = w; H = cv.height = h; tex = g.createPattern(grain, 'repeat'); };
+
+const paint = t => {
+  sc = Math.min(W / 100, H / 180); ox = (W - 100 * sc) / 2; const top = H / sc; oy = (top - 181) * sc * .75;
+  const L = -ox / sc - 2, wide = W / sc + 4, bottom = (H - oy) / sc + 2;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = C.wall; g.fillRect(0, 0, W, H);
+  const rise = soft(part(t, 0, .9)); g.setTransform(1, 0, 0, 1, 0, 0); put(sunP, C.sun, 50, mix(150, 66, rise), rise * .8, mix(34, 58, rise), undefined, 0, false);
+  const table = new Path2D(); table.rect(L, 151, wide, bottom - 151); put(table, C.table, 0, 0, 0, 1, 1, 0, false); const edge = new Path2D(); edge.rect(L, 151, wide, 1.6); put(edge, C.tableEdge, 0, 0, 0, 1, 1, 0, false);
+  const cast = new Path2D('M40 166 L64 166 L104 176 L66 177 Z'); put(cast, 'rgba(8,38,42,.45)', 0, 0, 0, 1, 1, 0, false);
+  put(jar, 'rgba(226,244,238,.62)', 0, 0, 0, 1, 1, 0, false);
+  // how far each plant has fallen into the jar
+  const live = plants.filter(p => t > p.t0).map(p => { const e = part(t, p.t0, p.t0 + DROP), f = out(e), wob = Math.sin(e * Math.PI * 2.2) * (1 - e) * .07; return {p, dy: -190 * (1 - f), a: p.tilt * (1 - f) + wob, o: part(t, p.t0 + DROP * .1, p.t1)}; });
+  const into = (q, fn) => { const X = ox, Y = oy; oy += q.dy * sc; ox += Math.sin(q.a) * 60 * sc * (q.dy ? 1 : 0); fn(); ox = X; oy = Y; };
+  live.forEach(q => into(q, () => line(q.p.stem, q.p.col, q.p.w)));
+  // water over the stems, clipped to the jar
+  const fill = soft(part(t, .015, .11)), plop = live.reduce((s, q) => s + Math.sin(clamp((t - q.p.t0 - DROP * .6) / .05) * Math.PI), 0);
+  if (fill > 0) { const y = mix(166, 136, fill) - live.length * .12, w = new Path2D(), amp = .5 + plop * .9 + (1 - fill) * 1.2; w.moveTo(28, 170); for (let x = 28; x <= 72; x += 2) w.lineTo(x, y + Math.sin(x * .42 + t * 90) * amp); w.lineTo(72, 170); w.closePath();
+    g.save(); g.setTransform(sc, 0, 0, sc, ox, oy); g.clip(jar); g.fillStyle = 'rgba(72,170,190,.46)'; g.fill(w); g.restore(); }
+  put(lip, 'rgba(240,250,246,.9)', 0, 0, 0, 1, 1, 0, false); put(shine, 'rgba(255,255,255,.75)', 0, 0, 0, 1, 1, 0, false); put(shine2, 'rgba(255,255,255,.55)', 0, 0, 0, 1, 1, 0, false);
+  live.forEach(q => into(q, () => q.p.head(q.o)));
+  // ribbon
+  const r = part(t, .905, .98); if (r > 0) { const b = soft(part(r, 0, .35)); g.save(); g.setTransform(sc, 0, 0, sc, ox, oy); g.beginPath(); g.rect(34, 116, 32 * b, 18); g.clip(); put(band, C.ribbon, 0, 0, 0, 1, 1, 0); g.restore();
+    const kx = 54, ky = 126, l = back(part(r, .3, .7)), d = back(part(r, .5, 1)); put(tail, C.ribbon, kx - 1, ky, .28, 1, d, (1 - clamp(d)) * .4); put(tail, C.ribbon, kx + 1, ky, -.22, 1, d * .86, (1 - clamp(d)) * .4);
+    for (const s of [1, -1]) { const flip = s < 0 ? Math.PI - .25 : .25; put(loop, C.ribbon, kx, ky, flip, l, s * l > 0 ? l : l, (1 - clamp(l)) * .5); put(hole, '#5a3a62', kx, ky, flip, l, l, 0, false); } put(knot, '#3a2540', kx, ky, 0, l); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = tex; g.fillRect(0, 0, W, H);
+};
+const STOPS = [0, .11, .36, .54, .69, 1];
+const goal = () => { const m = document.documentElement, s = clamp(scrollY / Math.max(1, m.scrollHeight - innerHeight)) * 1.02; return calm.matches ? STOPS[Math.min(5, Math.floor(s * 5.9))] : clamp(s); };
+let now = goal(), last = 0, busy = 0;
+const frame = ms => { busy = 0; size(); if (!W) return; const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms; const q = goal(); now += (q - now) * (calm.matches ? 1 : 1 - Math.exp(-dt / .09)); if (Math.abs(q - now) < .0001) now = q; paint(now); if (now !== q) wake(); };
+const wake = () => { if (!busy) busy = requestAnimationFrame(frame); };
+addEventListener('scroll', wake, {passive: true}); addEventListener('resize', wake); calm.addEventListener('change', wake); wake();
+}
+</script>
+</body>
+</html>
