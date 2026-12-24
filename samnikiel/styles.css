@@ -45,7 +45,7 @@ body {
   color: rgba(255,255,255,.85);
 }
 
-/* Guestbook — cycling entries anchored to the bottom. */
+/* Guestbook: cycling entries anchored to the bottom. */
 #guestbook-container {
   position: fixed;
   bottom: 0; left: 0; right: 0;

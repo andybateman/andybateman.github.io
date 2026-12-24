@@ -18,7 +18,7 @@ http://www.andybateman.com
 
 $background-color: #fbca12;
 
-/* Logbook design tokens — shared by the post layout and inline accents */
+/* Logbook design tokens: shared by the post layout and inline accents */
 :root {
   --ink: #1a1813;
   --brand: #fbca12;
@@ -144,7 +144,7 @@ body.home a { color: var(--ink); }
 }
 
 /*
- * Local utilities — replaces Bootstrap on the content pages (home, 404, posts).
+ * Local utilities: replaces Bootstrap on the content pages (home, 404, posts).
  * Only the classes the site actually uses; values match Bootstrap 5.3.3 so the
  * markup needs no changes. Bootstrap's CSS + JS are no longer loaded.
  */
@@ -168,7 +168,7 @@ body.home a { color: var(--ink); }
 .rounded-3 { border-radius: .5rem !important; }
 .rounded-4 { border-radius: 1rem !important; }
 
-/* spacing — Bootstrap scale: 0=0, 2=.5rem, 3=1rem, 4=1.5rem, 5=3rem */
+/* spacing, Bootstrap scale: 0=0, 2=.5rem, 3=1rem, 4=1.5rem, 5=3rem */
 .mx-auto { margin-right: auto !important; margin-left: auto !important; }
 .mt-auto { margin-top: auto !important; }
 .mb-auto { margin-bottom: auto !important; }
@@ -183,7 +183,7 @@ body.home a { color: var(--ink); }
 .p-4 { padding: 1.5rem !important; }
 .px-3 { padding-right: 1rem !important; padding-left: 1rem !important; }
 
-/* container — centred, padded, with Bootstrap's responsive max-widths */
+/* container: centred, padded, with Bootstrap's responsive max-widths */
 .container {
   width: 100%;
   padding-right: .75rem;
@@ -206,7 +206,7 @@ body.home a { color: var(--ink); }
 }
 
 /*
- * Story pages (post layout) — moved here from an inline <style> in
+ * Story pages (post layout): moved here from an inline <style> in
  * _layouts/post.html so the 57 story pages share the cached stylesheet.
  */
 
