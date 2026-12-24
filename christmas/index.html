@@ -103,7 +103,7 @@ const disc = r => { const p = new Path2D(), n = 9; for (let i = 0; i < n; i++) {
 // ---- the glue. Every piece of paper has a hard shadow that gets longer while the piece is off the sheet
 let sc = 1, ox = 0, oy = 0;
 const put = (path, fill, x, y, rot = 0, sx = 1, sy = sx, lift = 0, shade = true) => {
-  if (sx <= .01 || sy <= .01) return;
+  if (Math.abs(sx) <= .01 || sy <= .01) return;
   const c = Math.cos(rot), s = Math.sin(rot), m = (dx, dy) => g.setTransform(sc * c * sx, sc * s * sx, -sc * s * sy, sc * c * sy, ox + (x + dx) * sc, oy + (y + dy) * sc);
   if (shade) { const d = .7 + lift * 5; m(d, d * 1.25); g.fillStyle = `rgba(52,14,40,${.26 - lift * .1})`; g.fill(path); }
   m(0, 0); g.fillStyle = fill; g.fill(path);
@@ -112,8 +112,9 @@ const line = (path, col, w, sh = true) => { g.lineCap = 'round'; if (sh) { g.set
 
 // ---- the florist. Each stem drops from above between t0 and t0+DROP, then opens until t1
 const DROP = .05, RIM = 121, FOOT = 161;
-const stemPath = (bx, rx, hx, hy) => { const p = new Path2D(); p.moveTo(bx, FOOT); p.lineTo(rx, RIM); p.quadraticCurveTo(rx + (rx - bx) * .7, mix(RIM, hy, .45), hx, hy); return p; };
-const along = (rx, bx, hx, hy, k) => { const cx = rx + (rx - bx) * .7, cy = mix(RIM, hy, .45), q = 1 - k; return [q * q * rx + 2 * q * k * cx + k * k * hx, q * q * RIM + 2 * q * k * cy + k * k * hy, Math.atan2(2 * q * (cy - RIM) + 2 * k * (hy - cy), 2 * q * (cx - rx) + 2 * k * (hx - cx)) + Math.PI / 2]; };
+const lean = (bx, rx, hy) => rx + (rx - bx) * (RIM - hy) * .45 / (FOOT - RIM);   // keeps the stem straight through the neck of the jar
+const stemPath = (bx, rx, hx, hy) => { const p = new Path2D(); p.moveTo(bx, FOOT); p.lineTo(rx, RIM); p.quadraticCurveTo(lean(bx, rx, hy), mix(RIM, hy, .45), hx, hy); return p; };
+const along = (rx, bx, hx, hy, k) => { const cx = lean(bx, rx, hy), cy = mix(RIM, hy, .45), q = 1 - k; return [q * q * rx + 2 * q * k * cx + k * k * hx, q * q * RIM + 2 * q * k * cy + k * k * hy, Math.atan2(2 * q * (cy - RIM) + 2 * k * (hy - cy), 2 * q * (cx - rx) + 2 * k * (hx - cx)) + Math.PI / 2]; };
 const plants = [], plant = (t0, t1, bx, rx, hx, hy, col, w, head) => plants.push({t0, t1, stem: stemPath(bx, rx, hx, hy), col, w, hx, hy, tilt: (hx < 50 ? -1 : 1) * .22, head});
 
 const euc = (t0, t1, bx, rx, hx, hy, n) => { const L = Array.from({length: n}, (_, i) => { const k = mix(.22, 1, i / (n - 1)), [x, y, a] = along(rx, bx, hx, hy, k), side = i === n - 1 ? 0 : i % 2 ? 1 : -1, len = R(17, 21) * mix(1, .8, k); return {x, y, a: a + side * R(.75, .95), len, p: blade(len, 3.4), q: half(len, 3.2), i}; });
@@ -123,28 +124,28 @@ const wax = (t0, t1, bx, rx, hx, hy, r) => { const n = Math.round(r * 2.5), F = 
 const holly = (t0, t1, bx, rx, hx, hy, r) => { const S = Array.from({length: 13}, (_, i) => ({a: i / 13 * TAU + R(-.1, .1), p: blade(r * R(1.9, 2.5), r * .22, .3), i})), core = disc(r), dots = Array.from({length: 16}, (_, i) => { const a = i * 2.4, d = Math.sqrt(i / 16) * r * .85; return [Math.cos(a) * d, Math.sin(a) * d]; }), dot = blade(1.5, .5);
   plant(t0, t1, bx, rx, hx, hy, C.ink, .8, o => { S.forEach(s => { const e = back(part(o, s.i / 13 * .5, s.i / 13 * .5 + .4)); put(s.p, s.i % 2 ? C.steel : C.ink, hx, hy, s.a - (1 - e) * 1.5, e, e, (1 - clamp(e)) * .5); }); const e = out(part(o, 0, .3)); put(core, C.ink, hx, hy, 0, e); dots.forEach(d => put(dot, C.steel, hx + d[0] * e, hy + d[1] * e, Math.atan2(d[1], d[0]) + Math.PI / 2, part(o, .4, .7), undefined, 0, false)); }); };
 
-euc(.11, .22, 58, 46, 6, 54, 8);
-euc(.15, .26, 42, 55, 95, 50, 8);
+euc(-.007, .10, 58, 46, 6, 54, 8);
+euc(.05, .16, 42, 55, 95, 50, 8);
 { // leucadendron: a loose green rosette
   const hx = 21, hy = 67, L = Array.from({length: 26}, (_, i) => { const ring = i < 11 ? 0 : i < 20 ? 1 : 2, n = [11, 9, 6][ring], len = [19, 14, 9][ring] * R(.92, 1.08); return {a: (i - [0, 11, 20][ring]) / n * TAU + ring * .3 + R(-.08, .08), p: blade(len, len * .17), q: half(len, len * .15), f: ring ? ring > 1 ? '#e3dc93' : C.leafLt : C.leaf, i}; });
-  plant(.24, .36, 60, 45, hx, hy, C.stem, 1.6, o => L.forEach(l => { const s = l.i / 26 * .66, e = back(part(o, s, s + .3)); put(l.p, l.f, hx, hy, l.a - (1 - e) * .9, e, e, 1 - clamp(e)); put(l.q, 'rgba(60,80,30,.2)', hx, hy, l.a - (1 - e) * .9, e, e, 0, false); }));
+  plant(.13, .25, 60, 45, hx, hy, C.stem, 1.6, o => L.forEach(l => { const s = l.i / 26 * .66, e = back(part(o, s, s + .3)); put(l.p, l.f, hx, hy, l.a - (1 - e) * .9, e, e, 1 - clamp(e)); put(l.q, 'rgba(60,80,30,.2)', hx, hy, l.a - (1 - e) * .9, e, e, 0, false); }));
 }
 { // seed pods
   const hx = 90, hy = 30, P = Array.from({length: 9}, (_, i) => { const [x, y, a] = along(56, 40, hx, hy, .5 + i * .0625); return {x, y, a: a + (i === 8 ? 0 : i % 2 ? 1 : -1) * .8, p: blade(R(7, 9), 2.1), i}; });
-  plant(.30, .38, 40, 56, hx, hy, C.gold, .8, o => P.forEach(l => { const e = back(part(o, l.i * .08, l.i * .08 + .3)); put(l.p, C.gold, l.x, l.y, l.a, e, e, 1 - clamp(e)); }));
+  plant(.21, .29, 40, 56, hx, hy, C.gold, .8, o => P.forEach(l => { const e = back(part(o, l.i * .08, l.i * .08 + .3)); put(l.p, C.gold, l.x, l.y, l.a, e, e, 1 - clamp(e)); }));
 }
-wax(.35, .43, 57, 46, 24, 33, 9.5);
-wax(.38, .46, 40, 55, 86, 79, 13);
-wax(.41, .48, 60, 45, 13, 92, 11);
-wax(.44, .51, 44, 54, 78, 102, 11.5);
-wax(.47, .54, 54, 48, 32, 108, 10.5);
-holly(.50, .56, 59, 45, 7, 72, 4.2);
-holly(.52, .58, 58, 46, 10, 44, 3.7);
-holly(.54, .60, 43, 54, 94, 100, 3.7);
+wax(.27, .36, 57, 46, 24, 33, 9.5);
+wax(.33, .42, 40, 55, 86, 79, 13);
+wax(.39, .48, 60, 45, 13, 92, 11);
+wax(.45, .54, 44, 54, 78, 102, 11.5);
+wax(.50, .59, 54, 48, 32, 108, 10.5);
+holly(.56, .62, 59, 45, 7, 72, 4.2);
+holly(.585, .645, 58, 46, 10, 44, 3.7);
+holly(.61, .67, 43, 54, 94, 100, 3.7);
 { // pincushion: basically a firework on a stick
   const hx = 64, hy = 42, N = 46, core = disc(8), inner = Array.from({length: 34}, (_, i) => { const d = Math.sqrt((i + .5) / 34) * 11, a = i * 2.39996; return {x: Math.cos(a) * d, y: Math.sin(a) * d, a: a + Math.PI / 2, p: blade(R(6, 8), 1), k: i / 34}; }).reverse(), L = Array.from({length: N}, (_, i) => { const row = i % 2, a = rad(mix(-128, 128, i / (N - 1))) + R(-.03, .03), len = row ? R(24, 27) : R(18, 21), w = .95, p = new Path2D(), c = R(3, 5) * (a > 0 ? 1 : -1) * .9;
       p.moveTo(-w, 0); p.quadraticCurveTo(-w + c, -len * .6, -w * .7, -len); p.lineTo(w * .7, -len); p.quadraticCurveTo(w + c, -len * .6, w, 0); p.closePath(); return {a, p, len, row, i, k: Math.abs(i - N / 2) / N * 2}; }).sort((a, b) => b.row - a.row), knob = disc(1.35);
-  plant(.58, .69, 46, 52, hx, hy, C.stem, 2, o => { L.forEach(l => { const s = l.k * .45 + (l.row ? 0 : .12), e = back(part(o, s, s + .38)), a = l.a * mix(.15, 1, clamp(e)); put(l.p, l.row ? C.coralDk : C.coral, hx, hy, a, 1, Math.max(.12, e), (1 - clamp(e)) * .4); put(knob, C.tip, hx + Math.sin(a) * l.len * e, hy - Math.cos(a) * l.len * e, 0, clamp(e), undefined, 0, false); }); put(core, C.coralDk, hx, hy, 0, out(part(o, 0, .3))); inner.forEach((q, i) => { const e = back(part(o, .3 + q.k * .4, .6 + q.k * .4)); put(q.p, i % 3 ? C.coral : C.gold, hx + q.x * .8, hy + q.y * .8, q.a, e, e, 0); }); });
+  plant(.64, .75, 46, 52, hx, hy, C.stem, 2, o => { L.forEach(l => { const s = l.k * .45 + (l.row ? 0 : .12), e = back(part(o, s, s + .38)), a = l.a * mix(.15, 1, clamp(e)); put(l.p, l.row ? C.coralDk : C.coral, hx, hy, a, 1, Math.max(.12, e), (1 - clamp(e)) * .4); put(knob, C.tip, hx + Math.sin(a) * l.len * e, hy - Math.cos(a) * l.len * e, 0, clamp(e), undefined, 0, false); }); put(core, C.coralDk, hx, hy, 0, out(part(o, 0, .3))); inner.forEach((q, i) => { const e = back(part(o, .3 + q.k * .4, .6 + q.k * .4)); put(q.p, i % 3 ? C.coral : C.gold, hx + q.x * .8, hy + q.y * .8, q.a, e, e, 0); }); });
 }
 { // king protea: turns up late, takes its time, gets all the attention
   const hx = 48, hy = 93, row = (n, spread, len, w, t0, t1, front) => Array.from({length: n}, (_, i) => { const k = n > 1 ? i / (n - 1) * 2 - 1 : 0, l = len * R(.94, 1.05) * (1 - k * k * .1); return {a: rad(k * spread), shut: k * .13, p: blade(l, w, .5), q: half(l, w), b: blade(l * .5, w * .55, .4), s: mix(t0, t1, Math.abs(k) * .8 + (k > 0 ? .12 : 0)), dur: .2, k, front}; }).sort((a, b) => Math.abs(a.k) - Math.abs(b.k)).reverse();
@@ -152,9 +153,8 @@ holly(.54, .60, 43, 54, 94, 100, 3.7);
   const egg = new Path2D(); egg.moveTo(-13.5, 0); egg.bezierCurveTo(-17, -15, -9, -31, 0, -31.5); egg.bezierCurveTo(9, -31, 17, -15, 13.5, 0); egg.quadraticCurveTo(0, 8, -13.5, 0);
   const ribs = Array.from({length: 13}, (_, i) => { const k = (i - 6) / 6, p = new Path2D(), e = 1 - Math.abs(k) * .12; p.moveTo(k * 13 - .8, -7 - (i % 2) * 3 - (1 - k * k) * -3); p.quadraticCurveTo(k * 14.5, -22 * e, k * 2.2, -30); p.quadraticCurveTo(k * 13, -20 * e, k * 13 + .8, -7 - (i % 2) * 3 - (1 - k * k) * -3); p.closePath(); return p; });
   const fringe = new Path2D(); fringe.moveTo(-14.6, -8); for (let i = 0; i <= 12; i++) { const x = mix(-14.6, 14.6, i / 12), y = -8 + (1 - (x / 15) ** 2) * 4; fringe.lineTo(x, y); if (i < 12) fringe.lineTo(x + 1.2, y + 3); } fringe.quadraticCurveTo(13, 8, 0, 9); fringe.quadraticCurveTo(-13, 8, -14.6, -8);
-  const petal = (o, l, y, flip) => { const e = back(part(o, l.s, l.s + l.dur)), a = mix(l.shut, l.a, e), lift = Math.sin(Math.PI * part(o, l.s, l.s + l.dur)); put(l.p, flip ? C.crimLt : C.crim, hx, y, a, 1, flip ? mix(.4, 1, clamp(e)) : 1, lift); put(l.q, C.crimDk, hx, y, a, l.a < 0 ? -1 : 1, 1, 0, false); drawHalf(l, hx, y, a); put(l.b, C.blush, hx, y, a, 1, 1, 0, false); };
-  const drawHalf = (l, x, y, a) => { if (l.a < 0) { g.setTransform(-sc * Math.cos(a), -sc * Math.sin(a), -sc * Math.sin(a), sc * Math.cos(a), ox + x * sc, oy + y * sc); g.fillStyle = C.crimDk; g.fill(l.q); } };
-  plant(.67, .92, 52, 50, hx, hy, C.stemDk, 3, o => {
+  const petal = (o, l, y, flip) => { const e = back(part(o, l.s, l.s + l.dur)), a = mix(l.shut, l.a, e), lift = Math.sin(Math.PI * part(o, l.s, l.s + l.dur)); put(l.p, flip ? C.crimLt : C.crim, hx, y, a, 1, flip ? mix(.4, 1, clamp(e)) : 1, lift); put(l.q, C.crimDk, hx, y, a, l.a < 0 ? -1 : 1, 1, 0, false); put(l.b, C.blush, hx, y, a, 1, 1, 0, false); };
+  plant(.71, .935, 52, 50, hx, hy, C.stemDk, 3, o => {
     rows.forEach(r => r.forEach(l => petal(o, l, hy, false)));
     const e = out(part(o, .28, .62)); if (e > 0) put(egg, C.lilac, hx, hy - 1, 0, mix(.2, 1, e), mix(.2, 1, e)); if (e > .02) { ribs.forEach((p, i) => put(p, i % 2 ? C.lilacDk : '#c6a3cc', hx, hy - 1, 0, mix(.2, 1, e), mix(.2, 1, e), 0, false)); put(fringe, C.olive, hx, hy - 1, 0, mix(.2, 1, e), mix(.2, 1, e), 0, false); }
     front.forEach(l => { const e2 = back(part(o, l.s, l.s + .2)); if (e2 > 0) { const a = l.a * 1.25, y = hy + 13 - Math.abs(l.k) * 4, x = hx + l.k * 9; put(l.p, C.crimLt, x, y, a, e2, e2, 1 - clamp(e2)); put(l.b, C.blush, x, y, a, e2, e2, 0, false); } });
@@ -186,13 +186,13 @@ const paint = (t, ms) => {
   const into = (q, fn) => { const X = ox, Y = oy; oy += q.dy * sc; ox += Math.sin(q.a) * 60 * sc * (q.dy ? 1 : 0); fn(); ox = X; oy = Y; };
   live.forEach(q => into(q, () => line(q.p.stem, q.p.col, q.p.w)));
   // water over the stems, clipped to the jar
-  const fill = soft(part(t, .015, .11)), plop = live.reduce((s, q) => s + Math.sin(clamp((t - q.p.t0 - DROP * .6) / .05) * Math.PI), 0);
+  const fill = soft(part(t, 0, .06)), plop = live.reduce((s, q) => s + Math.sin(clamp((t - q.p.t0 - DROP * .6) / .05) * Math.PI), 0);
   if (fill > 0) { const y = mix(166, 136, fill) - live.length * .12, w = new Path2D(), amp = .5 + plop * .9 + (1 - fill) * 1.2; w.moveTo(28, 170); for (let x = 28; x <= 72; x += 2) w.lineTo(x, y + Math.sin(x * .42 + t * 90) * amp); w.lineTo(72, 170); w.closePath();
     g.save(); g.setTransform(sc, 0, 0, sc, ox, oy); g.clip(jar); g.fillStyle = 'rgba(72,170,190,.46)'; g.fill(w); g.restore(); }
   put(lip, 'rgba(240,250,246,.9)', 0, 0, 0, 1, 1, 0, false); put(shine, 'rgba(255,255,255,.75)', 0, 0, 0, 1, 1, 0, false); put(shine2, 'rgba(255,255,255,.55)', 0, 0, 0, 1, 1, 0, false);
   live.forEach(q => into(q, () => q.p.head(q.o)));
   // ribbon. Last job, finger on the knot please
-  const r = part(t, .905, .98); if (r > 0) { const b = soft(part(r, 0, .35)); g.save(); g.setTransform(sc, 0, 0, sc, ox, oy); g.beginPath(); g.rect(34, 116, 32 * b, 18); g.clip(); put(band, C.ribbon, 0, 0, 0, 1, 1, 0); g.restore();
+  const r = part(t, .92, .99); if (r > 0) { const b = soft(part(r, 0, .35)); g.save(); g.setTransform(sc, 0, 0, sc, ox, oy); g.beginPath(); g.rect(34, 116, 32 * b, 18); g.clip(); put(band, C.ribbon, 0, 0, 0, 1, 1, 0); g.restore();
     const kx = 54, ky = 126, l = back(part(r, .3, .7)), d = back(part(r, .5, 1)); put(tail, C.ribbon, kx - 1, ky, .28, 1, d, (1 - clamp(d)) * .4); put(tail, C.ribbon, kx + 1, ky, -.22, 1, d * .86, (1 - clamp(d)) * .4);
     for (const s of [1, -1]) { const flip = s < 0 ? Math.PI - .25 : .25; put(loop, C.ribbon, kx, ky, flip, l, s * l > 0 ? l : l, (1 - clamp(l)) * .5); put(hole, '#5a3a62', kx, ky, flip, l, l, 0, false); } put(knot, '#3a2540', kx, ky, 0, l); }
   extras(t, ms);
@@ -211,13 +211,13 @@ const extras = (t, ms) => {
   if (egg.lights) { const n = Math.max(2, Math.round(w / 50)), e = calm.matches ? 1 : back(clamp((ms - egg.lights) / 700)), y0 = top - 12 + 15 * e, span = w / n, wire = new Path2D(), dip = 11;
     for (let i = 0; i < n; i++) { const x = left + i * span; if (!i) wire.moveTo(x, y0); wire.quadraticCurveTo(x + span / 2, y0 + dip * 2, x + span, y0); } line(wire, C.ribbon, .5);
     for (let i = 0; i < n * 6; i++) { const k = (i % 6 + .5) / 6, x = left + (Math.floor(i / 6) + k) * span, y = y0 + dip * 4 * k * (1 - k), on = calm.matches || (Math.floor(s * 1.6) + i) % 3, col = [C.crim, C.euc, C.violet, C.coral][i % 4]; if (on) put(bob, 'rgba(255,244,190,.55)', x, y + 2.6, 0, 1.5, 1.5, 0, false); put(bulb, on ? col : C.plum, x, y, (k - .5) * -.5); put(cap, C.ribbon, x, y, (k - .5) * -.5, 1, 1, 0, false); } }
-  if (egg.hat && t > .84) { const e = calm.matches ? 1 : clamp((ms - egg.hat) / 650), f = Math.min(back(e), 1.04), y = mix(top - 10, 64.5, f), a = .13 + (1 - e) * 1.2; const c = Math.cos(a), z = Math.sin(a); put(hatP, C.coralDk, 48.6, y, a, 1, 1, 1 - e); put(bob, '#fffaf0', 48.6 + 15.2 * c + 8 * z, y + 15.2 * z - 8 * c, 0, 1, 1, 1 - e); put(fur, '#fffaf0', 48.6, y, a, 1, 1, 1 - e); }
+  if (egg.hat && t > .87) { const e = calm.matches ? 1 : clamp((ms - egg.hat) / 650), f = Math.min(back(e), 1.04), y = mix(top - 10, 64.5, f), a = .13 + (1 - e) * 1.2; const c = Math.cos(a), z = Math.sin(a); put(hatP, C.coralDk, 48.6, y, a, 1, 1, 1 - e); put(bob, '#fffaf0', 48.6 + 15.2 * c + 8 * z, y + 15.2 * z - 8 * c, 0, 1, 1, 1 - e); put(fur, '#fffaf0', 48.6, y, a, 1, 1, 1 - e); }
   if (egg.snow) { const e = calm.matches ? 1 : clamp((ms - egg.snow) / 2500), age = calm.matches ? 3 : (ms - egg.snow) / 1000; flakes.forEach(f => { const d = f.y + age * f.v, y = d % 1.1; if (!calm.matches && d < 1.1 && y > e * 1.1) return; put(flakeP, '#fffaf0', left + f.x * w + Math.sin(age * .8 + f.w) * 3, top - 5 + y * (h + 10), f.w + age * f.s, f.r, f.r, .1); }); }
 };
 let suns = 0, lastSun = 0;
 cv.addEventListener('click', e => {
   const x = (e.clientX * W / cv.clientWidth - ox) / sc, y = (e.clientY * H / cv.clientHeight - oy) / sc;
-  if (now > .84 && ((x - 48) / 15) ** 2 + ((y - 74) / 22) ** 2 < 1) return toggle('hat', 'Ho ho ho!', 'Too hot for a hat anyway');
+  if (now > .87 && ((x - 48) / 15) ** 2 + ((y - 74) / 22) ** 2 < 1) return toggle('hat', 'Ho ho ho!', 'Too hot for a hat anyway');
   if (now > .95 && x > 35 && x < 72 && y > 114 && y < 151) return lights();
   const r = soft(part(now, 0, .9));
   if (y < 151 && Math.hypot(x - 50, y - mix(150, 66, r)) < mix(34, 58, r)) { suns = e.timeStamp - lastSun < 1500 ? suns + 1 : 1; lastSun = e.timeStamp; if (suns === 5) { suns = 0; toggle('snow', "Snow? In December? Wrong hemisphere", "That's better, back to summer"); } }
@@ -229,8 +229,8 @@ addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.r
 console.log('%c MERRY CHRISTMAS ABI! ', 'font: bold 28px monospace; color: #fbdc7c; background: #c3123f; padding: 6px 10px;');
 console.log('Stems: ' + plants.length + '. Scissors: 0. Glitter: none, it gets everywhere.\nP.S. Type your name on the page.');
 
-const STOPS = [0, .11, .36, .54, .69, 1];
-const goal = () => { const m = document.documentElement, s = clamp(scrollY / Math.max(1, m.scrollHeight - innerHeight)) * 1.02; return calm.matches ? STOPS[Math.min(5, Math.floor(s * 5.9))] : clamp(s); };
+const STOPS = [0, .16, .42, .59, .75, 1];
+const goal = () => { const m = document.documentElement, s = clamp(scrollY / Math.max(1, m.scrollHeight - innerHeight)) * 1.01; return calm.matches ? STOPS[Math.min(5, Math.floor(s * 5.9))] : clamp(s); };
 let now = goal(), last = 0, busy = 0;
 const frame = ms => { busy = 0; size(); if (!W) return; const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms; const q = goal(); now += (q - now) * (calm.matches ? 1 : 1 - Math.exp(-dt / .09)); if (Math.abs(q - now) < .0001) now = q; paint(now, ms); if (now !== q || !calm.matches && (egg.snow || egg.lights || egg.hat && ms - egg.hat < 900)) wake(); };
 const wake = () => { if (!busy) busy = requestAnimationFrame(frame); };
