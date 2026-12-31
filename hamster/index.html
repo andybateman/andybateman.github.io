@@ -33,7 +33,9 @@ body { margin: 0; background: var(--brand); color: var(--ink); font: 1rem/1.5 sy
 .brand { font: 800 1.15rem var(--display); letter-spacing: -.01em; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; }
 h1 { font: 800 1.15rem var(--display); margin: 0; }
 .tally { display: flex; justify-content: space-between; align-items: center; width: var(--panel); margin: 2px auto 6px; font: 600 .95rem var(--mono); min-height: 1.6rem; }
-.tally .lives { color: var(--marker-ink); letter-spacing: .15em; }
+.tally .lives { display: inline-block; color: var(--marker-ink); letter-spacing: .15em; }
+.tally .lives.lost { animation: jolt .35s; }
+@keyframes jolt { 20% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 80% { transform: translateX(-3px); } }
 
 /* The keypad: a black slab with nine little screens */
 .panel { width: var(--panel); height: var(--panel); margin: 0 auto; padding: 3%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3%;
@@ -41,12 +43,12 @@ h1 { font: 800 1.15rem var(--display); margin: 0; }
   transition: background-color .25s; }
 .panel.ouch { background: #e0140a; transition: none; }
 .panel button { padding: 0; border: 0; border-radius: 12%; overflow: hidden; background: #000; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
-.panel button:active { transform: scale(.96); }
+.panel button:active, .panel button.held { transform: scale(.96); }
 .panel button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .panel canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
 
 .under { width: var(--panel); margin: 12px auto 0; min-height: 48px; text-align: center; }
-.under button { min-height: 44px; padding: 0 1.4rem; font: 600 .8rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink); background: none;
+.under button { min-height: 44px; margin: 0 2px; padding: 0 1.1rem; font: 600 .76rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink); background: none;
   border: 2px solid var(--ink); border-radius: 999px; cursor: pointer; }
 .under button[hidden] { display: none; }
 .under button[aria-pressed="false"] { color: var(--muted); border-color: var(--muted); }
@@ -54,31 +56,34 @@ h1 { font: 800 1.15rem var(--display); margin: 0; }
 .rules h2 { font: 800 1rem var(--display); margin: 1.2rem 0 .3rem; }
 .rules ul { margin: 0; padding-left: 1.2rem; }
 .rules li { margin: .25rem 0; }
+.rules .desk { display: none; }
+@media (hover: hover) and (pointer: fine) { .rules .desk { display: list-item; } }
 .rules a { color: var(--marker-ink); }
 footer { max-width: 540px; margin: 1.6rem auto 0; padding: 0 4px; font: .72rem var(--mono); color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .panel button:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .panel button:active, .panel button.held { transform: none; } .tally .lives.lost { animation: none; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="masthead">
     <a class="brand" href="/"><img src="/images/logo-mark.svg" alt="" width="28" height="28">Andy Bateman</a>
-    <h1>Whack-a-Hamster</h1>
+    <h1 id="title">Whack-a-Hamster</h1>
   </header>
 
   <div class="tally" aria-live="polite"><span id="lives" class="lives" aria-label="Lives"></span><span id="score"></span></div>
   <div class="panel" id="panel"></div>
-  <div class="under"><button id="back" type="button" hidden>Stop</button> <button id="sound" type="button" aria-pressed="true">Sound on</button></div>
+  <div class="under"><button id="back" type="button" hidden>Stop</button> <button id="share" type="button" hidden>Share</button> <button id="sound" type="button" aria-pressed="true">Sound on</button></div>
 
   <section class="rules">
     <h2>How to play</h2>
     <ul>
-      <li>Tap <strong>Press to play</strong> and hit the hamsters before they hide.</li>
-      <li>Let one get away or hit an empty burrow and it costs you a life. You get three.</li>
+      <li>Tap <strong>Press to play</strong> and hit the <span id="who">hamsters</span> before they hide.</li>
+      <li>Let one get away or hit an empty <span id="hole">burrow</span> and it costs you a life. You get three.</li>
       <li><strong>Don't hit the bunny.</strong> She costs a life too. Past 100 points she might be in disguise (check for ears).</li>
       <li><strong>Possums</strong> swaps every hamster for a possum in a water tank. We found a real one in ours.</li>
       <li>Light, Random and Dark change the scenery. Hold your best score to reset it.</li>
       <li>No sound on your iPhone? Check the silent switch.</li>
+      <li class="desk">On a computer the keys Q W E, A S D and Z X C are the nine buttons. Esc stops the game.</li>
     </ul>
     <h2>The real thing</h2>
     <p>I made this for the Mac first, where it plays on the nine little screens of a Logitech MX Creative Keypad (real buttons, drawn hamsters). This is the same game for your phone. Got the keypad? <a href="https://github.com/andybateman/whack-a-hamster">The Mac one is free on GitHub</a>.</p>
@@ -421,8 +426,7 @@ function card(text, paint) {
 
 /** Up in a flash, a good look round, then back down just as time runs out. */
 function visit(seconds, who, critter, g) {
-  return { seconds: seconds + settling(g), draw(c, t) {
-    if (g.tank && settled(c, g, t, seconds)) return;
+  return { seconds, draw(c, t) {
     const rise = Math.min(1, (t + 0.05) / 0.12), sink = Math.min(1, Math.max(0, (seconds - t) / 0.16)), bounce = t < 0.3 ? Math.sin(t / 0.3 * Math.PI) * 0.08 : 0;
     scene(c, g, pose({ up: Math.min(rise, sink) + bounce, blink: t >= 0.55 && t <= 0.65, look: t < 0.3 ? 0 : Math.sin((t - 0.3) * 7),
       tilt: Math.sin(t * 9) * 0.05, bunny: who === 'bunny', disguise: who === 'disguised', critter }));
@@ -635,9 +639,9 @@ const sound = {
   },
 
   /** The noises things make. Same recipes as the video's. */
-  play(name) {
+  play(name, wait = 0) {
     if (!this.on || !this.ctx || this.ctx.state !== 'running') return;
-    const t = this.ctx.currentTime + 0.005;
+    const t = this.ctx.currentTime + 0.005 + wait;
     const run = (notes, each, seconds, vol, rate, type) => notes.forEach((n, i) => this.tone(t + i * each, hz(n), seconds, vol, rate, { type }));
     switch (name) {
       case 'pow': this.tone(t, 170, 0.22, 0.8, 16, { to: 60 }); this.noise(t, 0.12, 0.5, 30, 3500); break;
@@ -652,6 +656,7 @@ const sound = {
       case 'go': this.tone(t, 990, 0.22, 0.22, 7, { type: 'square' }); break;
       case 'over': run(['G4', 'E4', 'C4'], 0.17, 0.17, 0.2, 6, 'thin'); break;
       case 'fanfare': run(['C5', 'E5', 'G5', 'C6'], 0.11, 0.5, 0.16, 4, 'thin'); break;
+      case 'plop': this.tone(t, 520, 0.12, 0.3, 0, { to: 130 }); this.noise(t + 0.02, 0.2, 0.13, 16, 2400); break; // somebody going under, in a tank
       case 'blip': this.tone(t, hz('E6'), 0.09, 0.2, 18, { type: 'thin' }); break;
     }
   }
@@ -659,7 +664,7 @@ const sound = {
 
 // ---------- The panel ----------
 
-const panel = document.getElementById('panel'), back = document.getElementById('back'), soundButton = document.getElementById('sound');
+const panel = document.getElementById('panel'), back = document.getElementById('back'), soundButton = document.getElementById('sound'), shareButton = document.getElementById('share');
 const livesLabel = document.getElementById('lives'), scoreLabel = document.getElementById('score');
 /** One per key, 1 to 9: what it shows when nothing's on, and the film that's on. */
 const keys = [null];
@@ -741,7 +746,27 @@ function after(seconds, body) {
   setTimeout(() => { if (mine === round) body(); }, seconds * 1000);
 }
 
+/** The page takes the name of whoever's in the holes. */
+function named() {
+  const possum = critter === 'possum', name = possum ? 'Whack-a-Possum' : 'Whack-a-Hamster';
+  document.getElementById('title').textContent = name; document.title = `${name} | Andy Bateman`;
+  document.getElementById('who').textContent = possum ? 'possums' : 'hamsters'; document.getElementById('hole').textContent = possum ? 'tank' : 'burrow';
+}
+
+/** Keeps the phone's screen on during a game, where the phone allows it. Nobody's touching anything but hamsters, so it would nod off. */
+let awake = null;
+async function stayAwake(on) {
+  try {
+    if (on && !awake && navigator.wakeLock) { awake = await navigator.wakeLock.request('screen'); awake.addEventListener('release', () => { awake = null; }); }
+    else if (!on && awake) await awake.release();
+  } catch { /* the phone said no, and the game carries on */ }
+}
+
+let shownLives = 3;
 function tally() {
+  // A lost life gives the hearts a jolt, as the count is small and easy to miss mid-swing
+  if (!titles && burrows.lives < shownLives) { livesLabel.classList.remove('lost'); void livesLabel.offsetWidth; livesLabel.classList.add('lost'); }
+  shownLives = titles ? 3 : burrows.lives;
   const inGame = !titles && (playing || !waiting || !recorded);
   livesLabel.textContent = titles ? '' : '♥'.repeat(Math.max(0, burrows.lives)) + '♡'.repeat(3 - Math.max(0, burrows.lives));
   scoreLabel.textContent = titles ? (best.score ? `Best ${best.score}` : '') : `Score ${burrows.score}`;
@@ -757,6 +782,7 @@ function welcome() {
   if (bestKey) cards[8] = card(`Best\n${best.score}`, 'green');
   const g = grounds();
   set(cards, { 1: dance(0, false, critter, g[1]), 9: dance(1, true, critter, g[4]) });
+  shareButton.hidden = true; stayAwake(false); named();
   tally();
 }
 
@@ -801,6 +827,7 @@ function newGame() {
   burrows = new Burrows(now());
   set();
   count(3);
+  shareButton.hidden = true; stayAwake(true);
   tally(); back.textContent = 'Stop';
 }
 
@@ -820,7 +847,7 @@ function tick(t) {
   if (!playing) return;
   for (const e of burrows.tick(t)) {
     if (e.pop) { newGround(e.pop); play(visit(e.stay, e.who, critter, grounds()[lie[e.pop]]), e.pop); }
-    else { play(miss(true, critter, grounds()[lie[e.gotAway]]), e.gotAway); sound.play('away'); tally(); }
+    else { play(miss(true, critter, grounds()[lie[e.gotAway]]), e.gotAway); sound.play('away'); if (critter === 'possum') sound.play('plop', 0.45); tally(); }
   }
   if (burrows.lives === 0) finish();
 }
@@ -828,8 +855,11 @@ function tick(t) {
 function press(k, t) {
   if (!playing) return;
   const g = grounds()[lie[k]], result = burrows.press(k, t);
-  if (result.what === 'hit') { const kind = nextHit(); reactions.push(result.seconds); play(hit(kind, critter, g), k); sound.play(kind); buzz(12); }
-  else if (result.what === 'bunny') { play(hurt(g), k); sound.play('ohno'); flash(); buzz([60, 40, 60]); }
+  if (result.what === 'hit') {
+    const kind = nextHit();
+    reactions.push(result.seconds); play(hit(kind, critter, g), k); sound.play(kind); buzz(12);
+    if (g.tank && kind !== 'boing' && kind !== 'poof') sound.play('plop', 0.4); // those two leave by air
+  } else if (result.what === 'bunny') { play(hurt(g), k); sound.play('ohno'); flash(); buzz([60, 40, 60]); if (g.tank) sound.play('plop', 0.8); }
   else if (result.what === 'miss') { play(miss(false, critter, g), k); sound.play('wrong'); buzz(40); }
   tally();
   if (burrows.lives === 0) finish();
@@ -863,8 +893,19 @@ function end() {
       { 2: newBest ? dance(0, false, critter, g[1]) : dizzy(critter, g[1]), 5: land(total), 6: land(high) });
   bestKey = best.score > 0 ? 6 : null;
   after(1, () => { waiting = true; }); // so a late swing at the last hamster doesn't start a new game
+  shareButton.hidden = score === 0; stayAwake(false);
   tally(); back.textContent = 'Back to title';
 }
+
+/** Hands the score to whatever the phone shares with. A computer gets it on the clipboard. */
+function share() {
+  const possum = critter === 'possum';
+  const text = `I scored ${burrows.score} on ${possum ? 'Whack-a-Possum' : 'Whack-a-Hamster'}. Your turn.`, url = `https://www.andybateman.com/hamster/${possum ? '?possums' : ''}`;
+  if (navigator.share) { navigator.share({ text, url }).catch(() => { /* they thought better of it */ }); return; }
+  if (!navigator.clipboard) return;
+  navigator.clipboard.writeText(`${text} ${url}`).then(() => { shareButton.textContent = 'Copied'; setTimeout(() => { shareButton.textContent = 'Share'; }, 1600); }).catch(() => { /* no clipboard today */ });
+}
+shareButton.addEventListener('click', share);
 
 function down(k, t) {
   if (waiting && bestKey === k) return holdBest();
@@ -882,6 +923,20 @@ function stop() {
   else if (!titles) welcome();
 }
 back.addEventListener('click', stop);
+
+// On a computer the nine buttons are Q W E, A S D and Z X C, laid out like the panel. The number pad works by position too (7 is top
+// left), and the top row's 1 to 9 by number. Fingers on keys again, which is where this game started.
+const BOARD = { KeyQ: 1, KeyW: 2, KeyE: 3, KeyA: 4, KeyS: 5, KeyD: 6, KeyZ: 7, KeyX: 8, KeyC: 9,
+                Numpad7: 1, Numpad8: 2, Numpad9: 3, Numpad4: 4, Numpad5: 5, Numpad6: 6, Numpad1: 7, Numpad2: 8, Numpad3: 9 };
+for (let n = 1; n <= 9; n++) BOARD[`Digit${n}`] = n;
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.code === 'Escape') return stop();
+  const k = BOARD[e.code];
+  if (!k) return;
+  e.preventDefault(); sound.wake(); keys[k].button.classList.add('held'); down(k, e.timeStamp / 1000);
+});
+document.addEventListener('keyup', e => { const k = BOARD[e.code]; if (k) { keys[k].button.classList.remove('held'); up(k); } });
 
 function showSound() { soundButton.textContent = sound.on ? 'Sound on' : 'Sound off'; soundButton.setAttribute('aria-pressed', String(sound.on)); }
 soundButton.addEventListener('click', () => {
