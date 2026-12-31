@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Whack-a-Hamster | Andy Bateman</title>
+<meta name="description" content="Whack-a-mole starring hamsters, to play on your phone. Hit the hamsters, leave the bunny alone. Possum mode for New Zealanders.">
+<meta name="author" content="Andy Bateman">
+<meta name="theme-color" content="#fbca12">
+<link rel="canonical" href="https://www.andybateman.com/hamster/">
+<meta property="og:title" content="Whack-a-Hamster">
+<meta property="og:description" content="Whack-a-mole starring hamsters. Hit the hamsters, leave the bunny alone.">
+<meta property="og:url" content="https://www.andybateman.com/hamster/">
+<meta property="og:image" content="https://www.andybateman.com/images/share-card.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Colours and type from andybateman.com's custom.css */
+:root {
+  --ink: #1a1813; --brand: #fbca12; --marker: #c0392b; --marker-ink: #8f2a1f; --muted: #5a5337;
+  --display: "Hanken Grotesk", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* As big as the screen allows, with room left for the words above and the button below */
+  --panel: min(100vw - 24px, 100dvh - 215px, 540px);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--brand); color: var(--ink); font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+.wrap { max-width: 600px; margin: 0 auto; padding: max(8px, env(safe-area-inset-top)) 12px 28px; }
+.masthead { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.brand { font: 800 1.15rem var(--display); letter-spacing: -.01em; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; }
+h1 { font: 800 1.15rem var(--display); margin: 0; }
+.tally { display: flex; justify-content: space-between; align-items: center; width: var(--panel); margin: 2px auto 6px; font: 600 .95rem var(--mono); min-height: 1.6rem; }
+.tally .lives { color: var(--marker-ink); letter-spacing: .15em; }
+
+/* The keypad: a black slab with nine little screens */
+.panel { width: var(--panel); height: var(--panel); margin: 0 auto; padding: 3%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3%;
+  background: #17171a; border-radius: 7%; box-shadow: 0 6px 0 rgba(0, 0, 0, .25); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: background-color .25s; }
+.panel.ouch { background: #e0140a; transition: none; }
+.panel button { padding: 0; border: 0; border-radius: 12%; overflow: hidden; background: #000; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.panel button:active { transform: scale(.96); }
+.panel button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.panel canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+
+.under { width: var(--panel); margin: 12px auto 0; min-height: 48px; text-align: center; }
+.under button { min-height: 44px; padding: 0 1.4rem; font: 600 .8rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink); background: none;
+  border: 2px solid var(--ink); border-radius: 999px; cursor: pointer; }
+.under button[hidden] { display: none; }
+.under button[aria-pressed="false"] { color: var(--muted); border-color: var(--muted); }
+.rules { max-width: 540px; margin: 18px auto 0; padding: 0 4px; }
+.rules h2 { font: 800 1rem var(--display); margin: 1.2rem 0 .3rem; }
+.rules ul { margin: 0; padding-left: 1.2rem; }
+.rules li { margin: .25rem 0; }
+.rules a { color: var(--marker-ink); }
+footer { max-width: 540px; margin: 1.6rem auto 0; padding: 0 4px; font: .72rem var(--mono); color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .panel button:active { transform: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="/"><img src="/images/logo-mark.svg" alt="" width="28" height="28">Andy Bateman</a>
+    <h1>Whack-a-Hamster</h1>
+  </header>
+
+  <div class="tally" aria-live="polite"><span id="lives" class="lives" aria-label="Lives"></span><span id="score"></span></div>
+  <div class="panel" id="panel"></div>
+  <div class="under"><button id="back" type="button" hidden>Stop</button> <button id="sound" type="button" aria-pressed="true">Sound on</button></div>
+
+  <section class="rules">
+    <h2>How to play</h2>
+    <ul>
+      <li>Tap <strong>Press to play</strong>, then hit the hamsters before they hide.</li>
+      <li>Letting one get away or hitting an empty burrow costs a life. You have three.</li>
+      <li><strong>Don't hit the bunny.</strong> She costs a life too. Past 100 points she may be in disguise, so check for ears.</li>
+      <li><strong>Possums</strong> swaps every hamster for a possum in a water tank. One for the New Zealanders, and from life: one turned up in ours.</li>
+      <li>Light, Random and Dark change the scenery. Hold the best score to reset it.</li>
+      <li>No sound on an iPhone? Check the silent switch.</li>
+    </ul>
+    <h2>The real thing</h2>
+    <p>This is the phone version of <a href="https://github.com/andybateman/whack-a-hamster">Whack-a-Hamster for the Mac</a>, which plays on the nine screen keys of a Logitech MX Creative Keypad. Real buttons, drawn hamsters.</p>
+  </section>
+  <footer>Your best score and settings stay in this browser. No hamsters were harmed, only mildly inconvenienced.</footer>
+</div>
+
+<script>
+'use strict';
+// Whack-a-Hamster for phones. The Mac app's rules and drawings (Sources/Hamsters), carried over line for line where they'd travel.
+// Everybody is drawn in code at 118 by 118, the size of one key on the keypad, and scaled up from there.
+
+const SIZE = 118, TAU = Math.PI * 2;
+const now = () => performance.now() / 1000;
+const rgb = (r, g, b, a = 1) => `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${a})`;
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const between = (lo, hi) => lo + Math.random() * (hi - lo);
+
+// Kept in the browser. Private browsing may say no, and the game carries on without a memory.
+const keep = {
+  get(k) { try { return localStorage.getItem('hamster.' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('hamster.' + k, v); } catch { /* no memory today */ } },
+  drop(k) { try { localStorage.removeItem('hamster.' + k); } catch { /* nothing to forget */ } }
+};
+const best = {
+  get score() { return parseInt(keep.get('best'), 10) || 0; },
+  reset() { keep.drop('best'); },
+  /** True if it's a new best. It only ever goes up, unlike the hamsters. */
+  save(n) { if (n <= this.score) return false; keep.set('best', String(n)); return true; }
+};
+
+// ---------- The rules, with no pictures in sight ----------
+
+/** It starts gently with one hamster, then the crowd grows and hurries up all the way to 200. They're not great at queueing. */
+class Burrows {
+  constructor(at, score = 0) { this.up = {}; this.score = score; this.lives = 3; this.settling = {}; this.last = 0; this.lastWho = 'hamster'; this.due = at; }
+
+  /** Slides from a gentle start to a very hard 200, by the same share each point. Then a bit further, for show-offs. */
+  static slide(from, to, score) { return from * Math.pow(to / from, Math.min(1.2, score / 200)); }
+  static crowd(score) { return 1 + [10, 30, 60, 100, 150].filter(n => score >= n).length; }
+  static gap(score) { return Burrows.slide(1.1, 0.24, score); }
+  static stay(score) { return Burrows.slide(2.2, 0.65, score); }
+  /** The share of arrivals who are bunnies. None at first, so you can get your eye in. */
+  static bunnies(score) { return score < 8 ? 0 : Math.min(0.25, 0.12 + score / 1500); }
+  /** The share of bunnies who come in disguise. Only past 100, when you think you know what a hamster looks like. */
+  static disguises(score) { return score > 100 ? 0.5 : 0; }
+
+  /** Call often. Says who's popped up and who got away. Bunnies leave without a fuss. */
+  tick(t) {
+    const events = [];
+    for (const k in this.settling) if (this.settling[k] <= t) delete this.settling[k];
+    const leaving = Object.entries(this.up).sort((a, b) => a[1].until - b[1].until);
+    for (const [k, v] of leaving) {
+      if (v.until > t || this.lives <= 0) continue;
+      this.leave(+k, t);
+      if (v.who === 'hamster') { this.lives -= 1; events.push({ gotAway: +k }); }
+    }
+    const free = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(k => !this.up[k] && this.settling[k] === undefined && k !== this.last);
+    if (this.lives > 0 && t >= this.due && free.length) {
+      const k = pick(free), friend = this.lastWho === 'hamster' && Math.random() < Burrows.bunnies(this.score);
+      const who = !friend ? 'hamster' : Math.random() < Burrows.disguises(this.score) ? 'disguised' : 'bunny';
+      if (!friend && Object.values(this.up).filter(v => v.who === 'hamster').length >= Burrows.crowd(this.score)) return events;
+      const stay = Burrows.stay(this.score);
+      this.up[k] = { who, since: t, until: t + stay }; this.last = k; this.lastWho = who;
+      this.due = t + Burrows.gap(this.score) * between(0.7, 1.3);
+      events.push({ pop: k, who, stay });
+    }
+    return events;
+  }
+
+  /** 'hit', 'bunny', 'miss' or 'ignored'. A hit comes with how long it took. */
+  press(k, t) {
+    const idle = Object.keys(this.up).length === 0 && Object.keys(this.settling).length > 0;
+    if (this.lives === 0 || this.settling[k] !== undefined || idle) return { what: 'ignored' };
+    const v = this.up[k];
+    if (!v) { this.settling[k] = t + 0.5; this.lives -= 1; return { what: 'miss' }; }
+    this.leave(k, t);
+    if (v.who !== 'hamster') { this.lives -= 1; return { what: 'bunny' }; }
+    this.score += 1;
+    return { what: 'hit', seconds: t - v.since };
+  }
+
+  leave(k, t) {
+    delete this.up[k]; this.settling[k] = t + 0.5;
+    this.due = Math.max(this.due, t + Burrows.gap(this.score) * 0.25);
+  }
+}
+
+// ---------- Somewhere to dig ----------
+
+const EXTRAS = ['none', 'flowers', 'mushrooms', 'leaves', 'flowers', 'pebbles'];
+const ground = (grass, blades, extra, seed, night = false) => ({ grass, blades, extra, seed, night });
+const same = (grass, blades, night = false) => EXTRAS.map((extra, i) => ground(grass, blades, extra, i * 1.7, night));
+/** Each visit gets a different patch, so the grass is always greener somewhere. */
+const GROUNDS = {
+  random: [
+    ground([0.20, 0.52, 0.20], [0.32, 0.68, 0.27], 'none', 0), ground([0.36, 0.60, 0.16], [0.55, 0.78, 0.26], 'flowers', 1),
+    ground([0.10, 0.44, 0.36], [0.20, 0.62, 0.50], 'mushrooms', 2), ground([0.50, 0.50, 0.16], [0.68, 0.68, 0.28], 'leaves', 3),
+    ground([0.14, 0.38, 0.52], [0.26, 0.56, 0.68], 'flowers', 4), ground([0.58, 0.46, 0.26], [0.40, 0.56, 0.22], 'pebbles', 5)
+  ],
+  light: same([0.74, 0.89, 0.58], [0.52, 0.75, 0.38]),
+  dark: same([0.06, 0.10, 0.17], [0.13, 0.25, 0.32], true)
+};
+/** Possums don't dig. Ours turn up in the emergency water tank, as one really did, so their hole is a green barrel with water in it. */
+const TANKS = Object.fromEntries(Object.entries(GROUNDS).map(([look, list]) => [look, list.map(g => ({ ...g, tank: true }))]));
+
+function oval(c, x, y, w, h, colour) { c.fillStyle = colour; c.beginPath(); c.ellipse(x, y, w / 2, h / 2, 0, 0, TAU); c.fill(); }
+function line(c, x1, y1, x2, y2) { c.moveTo(x1, y1); c.lineTo(x2, y2); }
+
+function drawGround(c, g) {
+  c.fillStyle = rgb(...g.grass); c.fillRect(0, 0, SIZE, SIZE);
+  c.strokeStyle = rgb(...g.blades); c.lineWidth = 3; c.lineCap = 'round'; c.beginPath();
+  [[16, 98], [98, 88], [104, 54], [12, 62], [60, 108]].forEach(([px, py], i) => {
+    const x = px + Math.sin(g.seed * 2 + i) * 6, y = py + Math.cos(g.seed * 3 + i) * 5;
+    for (const lean of [-5, 0, 5]) line(c, x, y - 6, x + lean, y + 4);
+  });
+  c.stroke();
+  [[30, 108], [108, 106], [9, 80], [108, 70]].forEach(([x, y], i) => {
+    if (g.extra === 'flowers') {
+      for (let n = 0; n < 5; n++) { const a = n * TAU / 5; oval(c, x + Math.cos(a) * 4, y + Math.sin(a) * 4, 5, 5, i % 2 === 0 ? rgb(1, 1, 1) : rgb(1, 0.72, 0.85)); }
+      oval(c, x, y, 4, 4, rgb(1, 0.82, 0.2));
+    } else if (g.extra === 'mushrooms') {
+      oval(c, x, y - 4, 5, 9, rgb(0.95, 0.90, 0.80)); oval(c, x, y + 1, 14, 9, rgb(0.85, 0.18, 0.15)); oval(c, x - 3, y + 2, 3, 3, rgb(1, 1, 1)); oval(c, x + 3, y + 1, 3, 3, rgb(1, 1, 1));
+    } else if (g.extra === 'pebbles') {
+      oval(c, x, y, 11, 7, rgb(0.72, 0.70, 0.66)); oval(c, x + 7, y - 3, 6, 4, rgb(0.52, 0.50, 0.47));
+    } else if (g.extra === 'leaves') {
+      oval(c, x, y, 11, 6, i % 2 === 0 ? rgb(0.86, 0.42, 0.12) : rgb(0.78, 0.24, 0.12)); oval(c, x + 5, y - 5, 6, 9, rgb(0.90, 0.62, 0.15));
+    }
+  });
+  if (g.night) for (const [x, y] of [[24, 84], [88, 104], [42, 112], [110, 92], [8, 106]]) oval(c, x + Math.sin(g.seed + y) * 5, y, 2.5, 2.5, rgb(1, 1, 0.85));
+}
+
+// ---------- The cast ----------
+
+const BURROW = { x: 10, y: 8, w: 98, h: 36, midX: 59, midY: 26 };
+const pose = p => ({ up: 1, blink: false, look: 0, tilt: 0, squash: 0, dizzy: false, grin: false, bunny: false, sad: false, disguise: false, critter: 'hamster', ...p });
+
+/** The water tank, seen from just above: the barrel going off the bottom of the key, its rim, and water with a bit of sky in it. Tanks for the memories. */
+function drawTank(c) {
+  c.fillStyle = rgb(0.07, 0.33, 0.27); c.fillRect(BURROW.x - 6, 0, BURROW.w + 12, BURROW.midY);
+  oval(c, BURROW.midX, BURROW.midY, BURROW.w + 12, BURROW.h + 10, rgb(0.14, 0.50, 0.41));
+  oval(c, BURROW.midX, BURROW.midY, BURROW.w + 4, BURROW.h + 3, rgb(0.05, 0.25, 0.21));
+  oval(c, BURROW.midX, BURROW.midY, BURROW.w, BURROW.h, rgb(0.05, 0.12, 0.17));
+  oval(c, BURROW.midX + 14, BURROW.midY - 6, 50, 11, rgb(0.36, 0.50, 0.62, 0.55));
+  oval(c, BURROW.midX - 26, BURROW.midY + 5, 14, 4, rgb(0.36, 0.50, 0.62, 0.4));
+}
+
+/** They're only visible above the front lip of the burrow. The rest is on a need to burrow basis. */
+function clipToBurrow(c) {
+  c.beginPath(); c.rect(0, BURROW.midY, SIZE, SIZE); c.ellipse(BURROW.midX, BURROW.midY, BURROW.w / 2, BURROW.h / 2, 0, 0, TAU); c.clip();
+}
+
+function eyes(c, p, x0, y, w, h, ink) {
+  for (const x of [-x0, x0]) {
+    c.strokeStyle = ink; c.lineWidth = 3.5; c.lineCap = 'round';
+    if (p.dizzy) {
+      c.beginPath(); for (const d of [-5, 5]) line(c, x - 5, y - d, x + 5, y + d); c.stroke();
+    } else if (p.blink) {
+      c.beginPath(); line(c, x - 6, y - 1, x + 6, y - 1); c.stroke();
+    } else { oval(c, x + p.look * 2, y, w, h, ink); oval(c, x + p.look * 4 + 2, y + 4, 5, 5, rgb(1, 1, 1)); }
+  }
+}
+
+/** The star of the show. */
+function drawHamster(c, p) {
+  c.save(); clipToBurrow(c);
+  c.translate(59, 62 - (1 - p.up) * 84); c.rotate(p.tilt); c.scale(1 + p.squash * 0.25, 1 - p.squash * 0.35);
+  const fur = rgb(0.88, 0.58, 0.24), dark = rgb(0.62, 0.36, 0.13), cream = rgb(1, 0.93, 0.80), pink = rgb(0.98, 0.62, 0.62), ink = rgb(0.10, 0.06, 0.04);
+  oval(c, 0, -32, 72, 70, fur); oval(c, 0, -36, 46, 54, cream);
+  for (const x of [-26, 26]) { oval(c, x, 30, 24, 24, dark); oval(c, x, 29, 14, 14, pink); }
+  oval(c, 0, 4, 80, 64, fur);
+  for (const x of [-20, 20]) oval(c, x, -8, 38, 32, cream);
+  for (const x of [-29, 29]) oval(c, x, -8, 13, 9, rgb(1, 0.55, 0.50, 0.7));
+  eyes(c, p, 17, 12, 14, 17, ink);
+  if (p.grin || p.dizzy) oval(c, 0, -13, 16, p.dizzy ? 12 : 16, rgb(0.45, 0.10, 0.10));
+  c.fillStyle = rgb(1, 1, 1); c.fillRect(-5, -16, 4.5, 9); c.fillRect(0.5, -16, 4.5, 9);
+  oval(c, 0, -2, 11, 8, pink);
+  for (const x of [-23, 23]) oval(c, x, -29, 17, 13, pink);
+  c.restore();
+}
+
+/** The possum, for possum mode: grey, pointy ears, a stripe down his nose and a tail he's rather proud of. Playing possum won't save him. */
+function drawPossum(c, p) {
+  c.save(); clipToBurrow(c);
+  c.translate(59, 60 - (1 - p.up) * 88); c.rotate(p.tilt); c.scale(1 + p.squash * 0.25, 1 - p.squash * 0.35);
+  const fur = rgb(0.60, 0.60, 0.66), dark = rgb(0.33, 0.33, 0.39), pale = rgb(0.93, 0.92, 0.90), pink = rgb(0.98, 0.62, 0.68), ink = rgb(0.08, 0.07, 0.10);
+  c.save(); c.translate(37, -14); c.rotate(-0.45); oval(c, 0, 0, 20, 52, rgb(0.16, 0.15, 0.18)); c.restore(); // the tail, bushy and black
+  oval(c, 0, -32, 70, 70, fur); oval(c, 0, -36, 42, 54, pale);
+  for (const side of [-1, 1]) {
+    c.save(); c.translate(side * 25, 26); c.rotate(side * -0.38);
+    oval(c, 0, 10, 24, 38, dark); oval(c, 0, 9, 12, 25, pink); c.restore();
+  }
+  oval(c, 0, 4, 78, 62, fur);
+  oval(c, 0, 25, 9, 22, dark);
+  oval(c, 0, -10, 46, 34, pale);
+  for (const x of [-27, 27]) oval(c, x, -6, 12, 8, rgb(1, 0.55, 0.60, 0.6));
+  eyes(c, p, 17, 12, 15, 18, ink);
+  c.strokeStyle = dark; c.lineWidth = 1.5; c.beginPath();
+  for (const side of [-1, 1]) for (const lift of [-4, 2]) line(c, side * 12, -8, side * 34, -8 + lift);
+  c.stroke();
+  if (p.grin || p.dizzy) oval(c, 0, -15, 14, p.dizzy ? 10 : 13, rgb(0.45, 0.10, 0.10));
+  oval(c, 0, -3, 14, 10, pink);
+  for (const x of [-23, 23]) oval(c, x, -29, 17, 13, pink);
+  c.restore();
+}
+
+/** The one we like. White, long ears and a bow, so nobody can say they weren't warned. Bonking bunnies is a bad hare day. */
+function drawBunny(c, p) {
+  c.save(); clipToBurrow(c);
+  c.translate(59, (p.disguise ? 45 : 50) - (1 - p.up) * 92); c.rotate(p.tilt); c.scale(1 + p.squash * 0.25, 1 - p.squash * 0.35);
+  const fur = rgb(0.98, 0.97, 1), shade = rgb(0.84, 0.84, 0.92), pink = rgb(1, 0.60, 0.72), ink = rgb(0.10, 0.06, 0.12);
+  const possum = p.critter === 'possum', suit = possum ? rgb(0.60, 0.60, 0.66) : rgb(0.88, 0.58, 0.24);
+  oval(c, 0, -30, p.disguise ? 72 : 60, 66, p.disguise ? suit : shade);
+  for (const side of [-1, 1]) {
+    c.save(); c.translate(side * (p.disguise ? 13 : 15), p.disguise ? 32 : 24); c.rotate(side * (p.sad ? -1.5 : -0.16)); // ears tell you everything
+    oval(c, 0, 18, 19, 48, fur); oval(c, 0, 17, 9, 35, pink); c.restore();
+  }
+  if (p.disguise) drawHood(c, suit, ink, possum);
+  oval(c, 0, p.disguise ? -3 : 4, p.disguise ? 60 : 68, p.disguise ? 44 : 56, fur);
+  c.translate(0, p.disguise ? -5 : 0);
+  for (const x of [-15, 15]) {
+    if (p.blink) {
+      c.strokeStyle = ink; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); line(c, x - 6, 9, x + 6, 9); c.stroke();
+    } else { oval(c, x + p.look * 2, 9, 13, 16, ink); oval(c, x + p.look * 4 + 2, 13, 5, 5, rgb(1, 1, 1)); }
+    oval(c, x * 1.6, -6, 12, 8, rgb(1, 0.65, 0.75, 0.8));
+    if (p.sad) oval(c, x, -7, 7, 12, rgb(0.35, 0.70, 1));
+  }
+  oval(c, 0, -3, 9, 7, pink);
+  if (p.sad) oval(c, 0, -15, 12, 8, ink);
+  else { c.fillStyle = rgb(1, 1, 1); c.strokeStyle = shade; c.lineWidth = 1; c.fillRect(-4, -17, 8, 9); c.strokeRect(-4, -17, 8, 9); }
+  for (const side of [-1, 1]) oval(c, side * 9, -26, 17, 13, rgb(0.95, 0.25, 0.45));
+  oval(c, 0, -26, 8, 9, rgb(0.75, 0.10, 0.30));
+  c.restore();
+}
+
+/** A onesie of whoever's in season: the face on the hood, the ears on top and the paws at the front. Her own ears are where the plan falls down. */
+function drawHood(c, suit, ink, possum) {
+  const trim = possum ? rgb(0.33, 0.33, 0.39) : rgb(0.62, 0.36, 0.13), cream = possum ? rgb(0.93, 0.92, 0.90) : rgb(1, 0.93, 0.80), pink = rgb(0.98, 0.62, 0.62);
+  for (const x of [-33, 33]) { oval(c, x, possum ? 38 : 34, possum ? 22 : 27, possum ? 34 : 27, trim); oval(c, x, possum ? 37 : 33, possum ? 11 : 16, possum ? 22 : 16, pink); }
+  oval(c, 0, 9, 90, 78, suit);
+  for (const x of [-9, 9]) oval(c, x, 24, 20, 13, cream);
+  for (const x of [-17, 17]) { oval(c, x, 34, 10, 12, ink); oval(c, x + 2, 37, 4, 4, rgb(1, 1, 1)); }
+  oval(c, 0, 28, 9, 6, pink);
+  for (const x of [-31, 31]) oval(c, x, -24, 17, 13, pink);
+}
+
+function star(c, x, y, r) {
+  c.beginPath();
+  for (let n = 0; n < 10; n++) {
+    const a = n * Math.PI / 5 + Math.PI / 2, d = n % 2 === 0 ? r : r * 0.45;
+    if (n === 0) c.moveTo(x + Math.cos(a) * d, y + Math.sin(a) * d); else c.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+  }
+  c.closePath(); c.fillStyle = rgb(1, 0.88, 0.2); c.fill();
+}
+
+/** The drawings were made with y going up, as on the Mac. This turns the page over so they don't need to know. */
+function upright(c, body) { c.save(); c.translate(0, SIZE); c.scale(1, -1); body(); c.restore(); }
+
+/** Grass, a burrow and whoever's in it. */
+function scene(c, g, p = null, tint = null, extra = null) {
+  upright(c, () => {
+    drawGround(c, g);
+    if (g.tank) drawTank(c);
+    else {
+      oval(c, BURROW.midX, BURROW.midY, BURROW.w + 12, BURROW.h + 10, rgb(0.50, 0.33, 0.17));
+      oval(c, BURROW.midX, BURROW.midY, BURROW.w, BURROW.h, rgb(0.13, 0.07, 0.03));
+    }
+    if (p && (p.bunny || p.disguise)) drawBunny(c, p); else if (p && p.critter === 'possum') drawPossum(c, p); else if (p) drawHamster(c, p);
+    if (extra) extra(c);
+    if (tint) { c.fillStyle = tint; c.fillRect(0, 0, SIZE, SIZE); }
+  });
+}
+
+// ---------- Cards: the keys with words on ----------
+
+const INKS = {
+  blue: { light: ['#cfe2ff', '#0b3d91'], random: '#2266dd', dark: ['#12307a', '#dbe7ff'] },
+  grey: { light: ['#f1f2f5', '#22252c'], random: '#333333', dark: ['#1c1f26', '#d8dbe2'] },
+  green: { light: ['#c9f5d2', '#0d5a22'], random: '#22aa22', dark: ['#0f5a24', '#d9ffe2'] },
+  pink: { light: ['#ffd0df', '#8f0f3c'], random: '#bb0033', dark: ['#7a1038', '#ffe0ea'] },
+  gold: { light: ['#ffdf8a', '#6b3a00'], random: '#cc7700', dark: ['#8a4b00', '#fff0d6'] }
+};
+
+function words(c, text, paper, ink) {
+  c.fillStyle = paper; c.fillRect(0, 0, SIZE, SIZE);
+  const lines = text.split('\n'), font = s => `800 ${s}px "Hanken Grotesk", system-ui, sans-serif`;
+  let size = 60;
+  for (; size > 10; size--) {
+    c.font = font(size);
+    if (Math.max(...lines.map(l => c.measureText(l).width)) <= 100 && size * 1.15 * lines.length <= 96) break;
+  }
+  c.fillStyle = ink; c.textAlign = 'center'; c.textBaseline = 'middle';
+  lines.forEach((l, i) => c.fillText(l, 59, 61 + (i - (lines.length - 1) / 2) * size * 1.15));
+}
+
+/** A card in the colours of the look that's on. */
+function card(text, paint) {
+  const i = INKS[paint], [paper, ink] = mode === 'light' ? i.light : mode === 'dark' ? i.dark : [i.random, '#ffffff'];
+  return c => words(c, text, paper, ink);
+}
+
+// ---------- Films: a drawing that changes with time ----------
+// Each is { seconds, loops, draw(c, t) }. Once it's over, a film that isn't a loop leaves the key showing what's underneath.
+
+/** Up in a flash, a good look round, then back down just as time runs out. */
+function visit(seconds, who, critter, g) {
+  return { seconds, draw(c, t) {
+    const rise = Math.min(1, (t + 0.05) / 0.12), sink = Math.min(1, Math.max(0, (seconds - t) / 0.16)), bounce = t < 0.3 ? Math.sin(t / 0.3 * Math.PI) * 0.08 : 0;
+    scene(c, g, pose({ up: Math.min(rise, sink) + bounce, blink: t >= 0.55 && t <= 0.65, look: t < 0.3 ? 0 : Math.sin((t - 0.3) * 7),
+      tilt: Math.sin(t * 9) * 0.05, bunny: who === 'bunny', disguise: who === 'disguised', critter }));
+  } };
+}
+
+/** Ways to have a bad day. All of them are back at work within the second. */
+const HITS = {
+  pow: ['POW!', '#ffd21a', '#c21807'], boing: ['BOING!', '#7fe0ff', '#0b3d91'], zap: ['ZAP!', '#fff36b', '#5a00b3'],
+  splat: ['SPLAT!', '#ffb3d1', '#a3004f'], poof: ['POOF!', '#d9c2ff', '#3f1f80']
+};
+
+/** A big bright word on the very first frame so the hit lands with your finger, then he gets what's coming. */
+function hit(kind, critter, g) {
+  const [text, paper, ink] = HITS[kind];
+  return { seconds: 0.5, draw(c, t) {
+    if (t < 0.1) {
+      c.fillStyle = '#fff'; c.fillRect(0, 0, SIZE, SIZE);
+      upright(c, () => star(c, 59, 59, t < 0.04 ? 78 : 92));
+      c.save(); c.globalCompositeOperation = 'multiply'; words(c, text, paper, ink); c.restore();
+      return;
+    }
+    const p = (t - 0.1) / 0.4, part = t / 0.5, sink = Math.max(0, (part - 0.6) / 0.4);
+    if (kind === 'pow') {
+      scene(c, g, pose({ up: 0.92 - sink, tilt: Math.sin(t * 30) * 0.12, squash: Math.max(0, 1 - (t - 0.1) / 0.12), dizzy: true, critter }), null, () => {
+        if (sink < 0.8) for (let n = 0; n < 5; n++) { const a = t * 9 + n * TAU / 5; star(c, 59 + Math.cos(a) * 44, 98 + Math.sin(a) * 9 - sink * 40, 9); }
+      });
+    } else if (kind === 'boing') {
+      scene(c, g, pose({ up: 0.9 + p * 1.5, tilt: p * 9, grin: true, critter })); // up, up and away
+    } else if (kind === 'zap') { // hair raising. The bolts flicker and he shakes
+      const on = Math.floor(t * 24) % 2 === 0;
+      scene(c, g, pose({ up: 0.95 - sink, look: on ? 1 : -1, tilt: on ? 0.13 : -0.13, grin: true, critter }), on && p < 0.6 ? rgb(0.35, 0.1, 0.8, 0.35) : null, () => {
+        if (p >= 0.7) return;
+        c.strokeStyle = rgb(1, 0.95, 0.3); c.lineWidth = 5; c.lineJoin = 'round'; c.beginPath();
+        for (const side of [-1, 1]) { const x = 59 + side * (on ? 46 : 50); c.moveTo(x, 114); c.lineTo(x - 9, 88); c.lineTo(x + 7, 86); c.lineTo(x - 4, 56); }
+        c.stroke();
+      });
+    } else if (kind === 'splat') { // custard pie, straight in the face. It slides off as he goes down
+      scene(c, g, pose({ up: 0.95 - sink, blink: p < 0.45, squash: Math.max(0, 0.5 - p), grin: p >= 0.45, critter }), null, () => {
+        const y = 68 - p * 34 - sink * 60, cream = rgb(1, 0.97, 0.88);
+        if (sink >= 0.7) return;
+        for (let n = 0; n < 9; n++) { const a = n * TAU / 9, r = 27 + (n % 3) * 5; oval(c, 59 + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, 21, 21, cream); }
+        oval(c, 59, y, 62, 50, cream);
+        oval(c, 59, y + 6, 14, 14, rgb(0.9, 0.1, 0.15)); // with a cherry on top
+      });
+    } else { // gone in a puff of smoke, stars and all. Now you see him
+      scene(c, g, p < 0.25 ? pose({ up: 0.95, blink: true, critter }) : null, null, () => {
+        for (let n = 0; n < 8; n++) { const a = n * Math.PI / 4, d = 10 + p * 38, r = 46 * (1 - p); oval(c, 59 + Math.cos(a) * d, 64 + Math.sin(a) * d, r, r, rgb(0.92, 0.88, 1, 1 - p * 0.6)); }
+        for (let n = 0; n < 5; n++) { const a = n * TAU / 5 + p * 2; star(c, 59 + Math.cos(a) * p * 50, 64 + Math.sin(a) * p * 46, 8 * (1 - p) + 2); }
+      });
+    }
+  } };
+}
+
+/** Too slow, or the wrong burrow. A puff of dirt and a red cross. */
+function miss(gotAway, critter, g) {
+  return { seconds: 0.6, draw(c, t) {
+    const part = t / 0.6;
+    const peek = gotAway ? pose({ up: 0.62 * Math.sin(part * Math.PI), tilt: Math.sin(t * 25) * 0.08, grin: true, critter }) : null; // cheeky
+    scene(c, g, peek, rgb(0.85, 0, 0, 0.45 * (1 - part)), () => {
+      for (let n = 0; n < 6; n++) { const a = n / 5 * Math.PI, d = part * 46; oval(c, 59 + Math.cos(a) * d, 32 + Math.sin(a) * d, 13 * (1 - part), 13 * (1 - part), g.tank ? rgb(0.62, 0.80, 0.93) : rgb(0.55, 0.37, 0.2)); } // dirt, or a splash
+      c.strokeStyle = rgb(1, 0.25, 0.2, 1 - part); c.lineWidth = 9; c.lineCap = 'round'; c.beginPath();
+      for (const d of [-13, 13]) line(c, 46, 90 - d, 72, 90 + d);
+      c.stroke();
+    });
+  } };
+}
+
+/** Oh no. Red all over, floppy ears and a life gone. */
+function hurt(g) {
+  return { seconds: 0.9, draw(c, t) {
+    if (t < 0.15) return words(c, 'OH NO!', '#c21807', '#ffffff');
+    const part = t / 0.9, sink = Math.max(0, (part - 0.7) / 0.3);
+    scene(c, g, pose({ up: 1 - sink, tilt: Math.sin(t * 14) * 0.07, bunny: true, sad: true }), rgb(0.85, 0, 0, 0.4 * (1 - part)));
+  } };
+}
+
+/** Bobbing about, for the title and the end. A bit of hamdancing. */
+function dance(offset, bunny, critter, g) {
+  return { seconds: 1.6, loops: true, draw(c, t) {
+    const a = t / 1.6 * TAU + offset;
+    scene(c, g, pose({ up: 0.95 + Math.sin(a * 2) * 0.07, blink: t >= 1.2 && t <= 1.3, look: Math.sin(a), tilt: Math.sin(a) * 0.16, grin: true, bunny, critter }));
+  } };
+}
+
+/** Seeing stars, round and round. For the last screen, where he's had enough. */
+function dizzy(critter, g) {
+  return { seconds: 1.5, loops: true, draw(c, t) {
+    const turn = t / 1.5 * TAU;
+    scene(c, g, pose({ up: 0.92, tilt: Math.sin(turn * 2) * 0.12, dizzy: true, critter }), null, () => {
+      for (let n = 0; n < 5; n++) { const a = turn + n * TAU / 5; star(c, 59 + Math.cos(a) * 44, 98 + Math.sin(a) * 9, 9); }
+    });
+  } };
+}
+
+/** A card that fills from the bottom while you hold it, so you can see it coming and let go. It stays full until told otherwise. */
+function fill(empty, filled, seconds) {
+  return { seconds, stays: true, draw(c, t) {
+    empty(c);
+    c.save(); c.beginPath(); c.rect(0, SIZE * (1 - t / seconds), SIZE, SIZE); c.clip(); filled(c); c.restore();
+  } };
+}
+
+/** A card that lands big and settles, for the countdown and the score. */
+function land(face) {
+  return { seconds: 0.3, stays: true, draw(c, t) {
+    const part = t / 0.3, s = 1 + (1 - part) * (1 - part) * 1.6;
+    c.fillStyle = '#000'; c.fillRect(0, 0, SIZE, SIZE);
+    c.save(); c.translate(59, 59); c.scale(s, s); c.translate(-59, -59); face(c); c.restore();
+  } };
+}
+
+// ---------- Sound: the tune from the keypad's story video ----------
+// Four chords at 120 beats a minute, all made here from square, triangle, sine and noise. Nothing sampled, nothing borrowed.
+// It starts thin on the title screen, the lead and drums join for the game, and past 100 the lead goes up an octave to panic with you.
+
+const NOTE = Object.fromEntries(['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].map((n, i) => [n, 440 * 2 ** ((i - 9) / 12)]));
+const hz = name => NOTE[name.slice(0, -1)] * 2 ** (+name.slice(-1) - 4);
+const CHORDS = [['C', ['C', 'E', 'G']], ['A', ['A', 'C', 'E']], ['F', ['F', 'A', 'C']], ['G', ['G', 'B', 'D']]];
+const LEAD = [['E5', null, 'G5', 'E5', 'C5', null, 'D5', 'E5'], ['C5', null, 'E5', 'C5', 'A4', null, 'C5', 'D5'],
+              ['A4', null, 'C5', 'F5', 'E5', null, 'C5', 'A4'], ['B4', null, 'D5', 'G5', 'D5', 'B4', 'D5', null]];
+
+const sound = {
+  on: keep.get('sound') !== 'off', ctx: null, out: null, thin: null, hiss: null, bar: 0, step: 0, next: 0, timer: null,
+
+  /** Browsers only let sound start from a tap, so this waits for the first one. */
+  wake() {
+    if (!this.on) return;
+    if (!this.ctx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      this.ctx = new Ctx();
+      const squash = this.ctx.createDynamicsCompressor();
+      this.out = this.ctx.createGain(); this.out.gain.value = 0.7; this.out.connect(squash); squash.connect(this.ctx.destination);
+      // A thin square wave, a quarter on and three quarters off, for the twinkly part
+      const real = new Float32Array(32), imag = new Float32Array(32);
+      for (let n = 1; n < 32; n++) { real[n] = 2 * Math.sin(TAU * n * 0.25) / (Math.PI * n); imag[n] = 2 * (1 - Math.cos(TAU * n * 0.25)) / (Math.PI * n); }
+      this.thin = this.ctx.createPeriodicWave(real, imag);
+      this.hiss = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate);
+      const data = this.hiss.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (this.ctx.state !== 'running') this.ctx.resume();
+    if (!this.timer) { this.next = this.ctx.currentTime + 0.08; this.timer = setInterval(() => this.schedule(), 60); }
+  },
+
+  sleep() { clearInterval(this.timer); this.timer = null; if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); },
+
+  /** One note. `rate` is how fast it dies away, `to` slides the pitch there by the end. */
+  tone(at, f, seconds, vol, rate, { type = 'sine', to = null, wobble = 0 } = {}) {
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    if (type === 'thin') o.setPeriodicWave(this.thin); else o.type = type;
+    o.frequency.setValueAtTime(f, at);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, at + seconds);
+    if (wobble) { const w = this.ctx.createOscillator(), depth = this.ctx.createGain(); w.frequency.value = 24; depth.gain.value = f * wobble; w.connect(depth); depth.connect(o.frequency); w.start(at); w.stop(at + seconds); }
+    this.fade(g, at, seconds, vol, rate);
+    o.connect(g); g.connect(this.out); o.start(at); o.stop(at + seconds + 0.02);
+  },
+
+  /** A burst of hiss, dulled to `below` hertz if given. Drums, pies and puffs of smoke. */
+  noise(at, seconds, vol, rate, below = null) {
+    const n = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    n.buffer = this.hiss; n.loop = true;
+    this.fade(g, at, seconds, vol, rate);
+    if (below) { const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = below; n.connect(f); f.connect(g); } else n.connect(g);
+    g.connect(this.out); n.start(at, Math.random() * 0.9); n.stop(at + seconds + 0.02);
+  },
+
+  fade(g, at, seconds, vol, rate) {
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + 0.004);
+    if (rate) g.gain.setTargetAtTime(0, at + 0.004, 1 / rate);
+    g.gain.setValueAtTime(vol * (rate ? Math.exp(-rate * seconds) : 1), at + seconds); g.gain.linearRampToValueAtTime(0, at + seconds + 0.015);
+  },
+
+  /** Writes the next few notes down ahead of time, so a busy screen can't make the band stumble. */
+  schedule() {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    if (this.next < this.ctx.currentTime) this.next = this.ctx.currentTime + 0.05; // back from a nap
+    while (this.next < this.ctx.currentTime + 0.25) {
+      const busy = playing, frantic = busy && burrows.score > 100;
+      const beat = 0.5 / (1 + (busy ? Math.min(burrows.score, 200) : 0) / 800); // a touch quicker as it gets harder
+      this.eighth(this.next, this.bar, this.step, beat, busy, frantic);
+      this.next += beat / 2;
+      if (++this.step === 8) { this.step = 0; this.bar += 1; }
+    }
+  },
+
+  eighth(at, bar, b, beat, busy, frantic) {
+    const [root, tones] = CHORDS[bar % 4], quiet = busy ? 1 : 0.6;
+    if (b % 2 === 0 || b === 7) this.tone(at, NOTE[root] / 4 * (b % 4 !== 3 ? 1 : 1.5), 0.24, 0.42 * quiet, 5, { type: 'triangle' });
+    const lead = LEAD[bar % 4][b];
+    if (busy && lead) {
+      const f = hz(lead) * (frantic ? 2 : 1);
+      this.tone(at, f, 0.22, 0.085, 7, { type: 'square' }); this.tone(at, f, 0.22, 0.06, 7);
+    }
+    for (let half = 0; half < 2; half++) {
+      const i = b * 2 + half;
+      this.tone(at + half * beat / 4, NOTE[tones[i % 3]] * (i % 6 >= 3 ? 2 : 1), 0.1, 0.05 * (busy ? 1 : 0.7), 22, { type: 'thin' });
+    }
+    if (!busy) return;
+    if (b === 0 || b === 4) this.tone(at, 140, 0.16, 0.6, 20, { to: 45 });
+    if (b === 2 || b === 6) { this.noise(at, 0.09, 0.22, 40, 5000); this.tone(at, 190, 0.09, 0.2, 40); }
+    if (b % 2 === 1 || frantic) this.noise(at, 0.03, 0.09, 120);
+  },
+
+  /** The noises things make. Same recipes as the video's. */
+  play(name) {
+    if (!this.on || !this.ctx || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime + 0.005;
+    const run = (notes, each, seconds, vol, rate, type) => notes.forEach((n, i) => this.tone(t + i * each, hz(n), seconds, vol, rate, { type }));
+    switch (name) {
+      case 'pow': this.tone(t, 170, 0.22, 0.8, 16, { to: 60 }); this.noise(t, 0.12, 0.5, 30, 3500); break;
+      case 'boing': this.tone(t, 190, 0.38, 0.38, 0, { to: 720, wobble: 0.09 }); break;
+      case 'zap': this.tone(t, 1500, 0.24, 0.22, 0, { type: 'sawtooth', to: 180 }); break;
+      case 'splat': this.noise(t, 0.3, 0.75, 14, 1300); this.tone(t, 95, 0.3, 0.3, 18); break;
+      case 'poof': this.noise(t, 0.35, 0.16, 8); this.tone(t + 0.1, 1320, 0.2, 0.12, 12); break;
+      case 'ohno': this.tone(t, 420, 0.26, 0.3, 0, { type: 'sawtooth', to: 300 }); this.tone(t + 0.26, 300, 0.42, 0.3, 0, { type: 'sawtooth', to: 190 }); break;
+      case 'wrong': this.tone(t, 150, 0.24, 0.3, 0, { type: 'sawtooth', to: 110 }); break;
+      case 'away': this.tone(t, 760, 0.1, 0.3, 0, { to: 300 }); break;
+      case 'count': this.tone(t, 660, 0.1, 0.2, 12, { type: 'square' }); break;
+      case 'go': this.tone(t, 990, 0.22, 0.22, 7, { type: 'square' }); break;
+      case 'over': run(['G4', 'E4', 'C4'], 0.17, 0.17, 0.2, 6, 'thin'); break;
+      case 'fanfare': run(['C5', 'E5', 'G5', 'C6'], 0.11, 0.5, 0.16, 4, 'thin'); break;
+      case 'blip': this.tone(t, hz('E6'), 0.09, 0.2, 18, { type: 'thin' }); break;
+    }
+  }
+};
+
+// ---------- The panel ----------
+
+const panel = document.getElementById('panel'), back = document.getElementById('back'), soundButton = document.getElementById('sound');
+const livesLabel = document.getElementById('lives'), scoreLabel = document.getElementById('score');
+/** One per key, 1 to 9: what it shows when nothing's on, and the film that's on. */
+const keys = [null];
+for (let k = 1; k <= 9; k++) {
+  const button = document.createElement('button'), canvas = document.createElement('canvas');
+  button.type = 'button'; button.setAttribute('aria-label', `Key ${k}`); button.appendChild(canvas); panel.appendChild(button);
+  keys.push({ button, canvas, c: canvas.getContext('2d'), still: null, film: null, began: 0, stale: true });
+  button.addEventListener('pointerdown', e => { e.preventDefault(); sound.wake(); down(k, e.timeStamp / 1000); });
+  for (const end of ['pointerup', 'pointercancel', 'pointerleave']) button.addEventListener(end, () => up(k));
+  button.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); sound.wake(); down(k, now()); } });
+  button.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') up(k); });
+  button.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+function measure() {
+  for (const key of keys.slice(1)) {
+    const px = Math.max(SIZE, Math.round(key.canvas.clientWidth * (window.devicePixelRatio || 1)));
+    if (key.canvas.width !== px) { key.canvas.width = px; key.canvas.height = px; }
+    key.stale = true;
+  }
+}
+window.addEventListener('resize', measure);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure); // the cards were drawn in a stand-in font until now
+
+function paint(key, t) {
+  const c = key.c, s = key.canvas.width / SIZE;
+  const film = key.film, at = film ? t - key.began : 0;
+  if (film && !film.loops && at >= film.seconds) {
+    if (film.stays) { if (!key.stale) return; } else { key.film = null; key.stale = true; }
+  }
+  if (!key.film && !key.stale) return;
+  c.setTransform(s, 0, 0, s, 0, 0);
+  if (key.film) key.film.draw(c, key.film.loops ? at % key.film.seconds : Math.min(at, key.film.seconds));
+  else if (key.still) key.still(c);
+  key.stale = false;
+}
+
+// ---------- The game ----------
+
+let mode = ['light', 'random', 'dark'].includes(keep.get('look')) ? keep.get('look') : 'random';
+let critter = keep.get('critter') === 'possum' ? 'possum' : 'hamster';
+let burrows = new Burrows(now()), round = 0, playing = false, waiting = false, titles = false, reactions = [], lastHit = -1;
+/** True once this game's score is written down, however it ended. */
+let recorded = true, newBest = false;
+/** The key showing the best score, if any. Hold it to start afresh. */
+let bestKey = null, holdToReset = null;
+/** Which ground each key has now. */
+const lie = new Array(10).fill(0);
+let began = now(), ended = now();
+
+const grounds = () => (critter === 'possum' ? TANKS : GROUNDS)[mode];
+
+/** A fresh scene: burrows everywhere apart from the cards and films given. */
+function set(cards = {}, moving = {}) {
+  for (let k = 1; k <= 9; k++) {
+    newGround(k);
+    if (cards[k]) keys[k].still = cards[k];
+    keys[k].film = moving[k] || null; keys[k].began = now(); keys[k].stale = true;
+  }
+}
+
+/** A change of scenery, never the same patch twice running. */
+function newGround(k) {
+  lie[k] = pick(grounds().map((_, i) => i).filter(i => i !== lie[k]));
+  const g = grounds()[lie[k]];
+  keys[k].still = c => scene(c, g); keys[k].stale = true;
+}
+
+/** Changes one key and lets the others carry on with what they were doing. */
+function play(film, k) { keys[k].film = film; keys[k].began = now(); keys[k].stale = true; }
+
+/** Only runs if nothing else has happened in the game since. Old news gets dropped. */
+function after(seconds, body) {
+  round += 1;
+  const mine = round;
+  setTimeout(() => { if (mine === round) body(); }, seconds * 1000);
+}
+
+function tally() {
+  const inGame = !titles && (playing || !waiting || !recorded);
+  livesLabel.textContent = titles ? '' : '♥'.repeat(Math.max(0, burrows.lives)) + '♡'.repeat(3 - Math.max(0, burrows.lives));
+  scoreLabel.textContent = titles ? (best.score ? `Best ${best.score}` : '') : `Score ${burrows.score}`;
+  back.hidden = titles; back.textContent = playing || (inGame && !waiting && recorded === false) ? 'Stop' : 'Back to title';
+}
+
+function welcome() {
+  clearTimeout(holdToReset); holdToReset = null;
+  playing = false; waiting = true; titles = true; round += 1;
+  const cards = { 2: card('Press\nto play', 'blue'), 7: card("Don't hit\nthe bunny", 'pink'), 3: card('Possums', critter === 'possum' ? 'gold' : 'grey') };
+  for (const [k, m, name] of [[4, 'light', 'Light'], [5, 'random', 'Random'], [6, 'dark', 'Dark']]) cards[k] = card(name, m === mode ? 'gold' : 'grey');
+  bestKey = best.score > 0 ? 8 : null;
+  if (bestKey) cards[8] = card(`Best\n${best.score}`, 'green');
+  const g = grounds();
+  set(cards, { 1: dance(0, false, critter, g[1]), 9: dance(1, true, critter, g[4]) });
+  tally();
+}
+
+/** The title screen's middle row. They look like buttons, so they'd better be buttons. */
+const MODE_KEYS = { 4: 'light', 5: 'random', 6: 'dark' };
+
+function choose(m) {
+  if (m === mode) return;
+  mode = m; keep.set('look', m); sound.play('blip'); welcome();
+}
+
+/** Top right on the title screen. Gold means the possums are in, and the dancer next door changes to prove it. */
+function swap() { critter = critter === 'possum' ? 'hamster' : 'possum'; keep.set('critter', critter); sound.play('blip'); welcome(); }
+
+function holdBest() {
+  const k = bestKey;
+  if (!k) return;
+  play(fill(card('Hold to\nreset', 'grey'), card('Hold to\nreset', 'pink'), 1.5), k);
+  clearTimeout(holdToReset);
+  holdToReset = setTimeout(() => {
+    best.reset();
+    holdToReset = null; bestKey = null;
+    keys[k].still = card('Best\n0', 'green');
+    play(land(card('Reset!', 'gold')), k);
+    after(1, () => play(null, k));
+    tally();
+  }, 1600);
+}
+
+/** Let go too soon and the score's safe. The hint stays up for a moment so it can be read. */
+function letGoOfBest() {
+  const k = bestKey;
+  if (!holdToReset || !k) return;
+  clearTimeout(holdToReset); holdToReset = null;
+  play(land(card('Hold to\nreset', 'grey')), k);
+  after(0.8, () => play(null, k));
+}
+
+function newGame() {
+  clearTimeout(holdToReset); holdToReset = null; bestKey = null;
+  waiting = false; titles = false; reactions = []; playing = false;
+  burrows = new Burrows(now());
+  set();
+  count(3);
+  tally(); back.textContent = 'Stop';
+}
+
+function count(n) {
+  if (n === 0) { play(null, 5); burrows = new Burrows(now() + 0.25); began = now(); playing = true; recorded = false; sound.play('go'); tally(); return; }
+  play(land(card(String(n), 'blue')), 5); sound.play('count');
+  after(0.7, () => count(n - 1));
+}
+
+function record() {
+  if (recorded) return;
+  recorded = true;
+  newBest = best.save(burrows.score);
+}
+
+function tick(t) {
+  if (!playing) return;
+  for (const e of burrows.tick(t)) {
+    if (e.pop) { newGround(e.pop); play(visit(e.stay, e.who, critter, grounds()[lie[e.pop]]), e.pop); }
+    else { play(miss(true, critter, grounds()[lie[e.gotAway]]), e.gotAway); sound.play('away'); tally(); }
+  }
+  if (burrows.lives === 0) finish();
+}
+
+function press(k, t) {
+  if (!playing) return;
+  const g = grounds()[lie[k]], result = burrows.press(k, t);
+  if (result.what === 'hit') { const kind = nextHit(); reactions.push(result.seconds); play(hit(kind, critter, g), k); sound.play(kind); buzz(12); }
+  else if (result.what === 'bunny') { play(hurt(g), k); sound.play('ohno'); flash(); buzz([60, 40, 60]); }
+  else if (result.what === 'miss') { play(miss(false, critter, g), k); sound.play('wrong'); buzz(40); }
+  tally();
+  if (burrows.lives === 0) finish();
+}
+
+/** Any of them but the last one, so no joke gets told twice running. */
+function nextHit() {
+  const kinds = Object.keys(HITS);
+  lastHit = pick(kinds.map((_, i) => i).filter(i => i !== lastHit));
+  return kinds[lastHit];
+}
+
+/** A little thump in the hand, on the phones that do that. */
+function buzz(pattern) { if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch { /* quiet phone */ } } }
+/** The keypad flashes its lights red for a bunny. Here the whole slab blushes. */
+function flash() { panel.classList.add('ouch'); setTimeout(() => panel.classList.remove('ouch'), 120); }
+
+/** Lets the last miss sink in before the score goes up. */
+function finish() { playing = false; ended = now(); after(0.8, end); }
+
+function end() {
+  record(); sound.play(newBest ? 'fanfare' : 'over');
+  const score = burrows.score, seconds = Math.floor(ended - began), time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  const ms = s => `${Math.round(s * 1000)} ms`;
+  const average = reactions.length ? ms(reactions.reduce((a, b) => a + b, 0) / reactions.length) : 'none';
+  const fastest = reactions.length ? ms(Math.min(...reactions)) : 'none';
+  const total = card(String(score), 'green'), high = newBest ? card('NEW\nBEST!', 'gold') : card(`Best\n${best.score}`, 'green');
+  const g = grounds();
+  set({ 1: card('GAME\nOVER', 'blue'), 3: card(`Time\n${time}`, 'grey'), 4: card('Score', 'grey'), 5: total, 6: high,
+        7: card(`Average\n${average}`, 'grey'), 8: card(`Fastest\n${fastest}`, 'grey'), 9: card('Press\nto play', 'blue') },
+      { 2: newBest ? dance(0, false, critter, g[1]) : dizzy(critter, g[1]), 5: land(total), 6: land(high) });
+  bestKey = best.score > 0 ? 6 : null;
+  after(1, () => { waiting = true; }); // so a late swing at the last hamster doesn't start a new game
+  tally(); back.textContent = 'Back to title';
+}
+
+function down(k, t) {
+  if (waiting && bestKey === k) return holdBest();
+  if (titles && MODE_KEYS[k]) return choose(MODE_KEYS[k]);
+  if (titles && k === 3) return swap();
+  if (waiting) return newGame();
+  // The press is timed from when the finger landed, not from when we got round to it
+  press(k, Math.min(now(), Math.max(t, now() - 0.25)));
+}
+function up(k) { if (bestKey === k) letGoOfBest(); }
+
+/** In a game it stops and shows the score, so a slip doesn't lose it. From the score it goes back to the title. */
+function stop() {
+  if (playing) { playing = false; ended = now(); round += 1; end(); }
+  else if (!titles) welcome();
+}
+back.addEventListener('click', stop);
+
+function showSound() { soundButton.textContent = sound.on ? 'Sound on' : 'Sound off'; soundButton.setAttribute('aria-pressed', String(sound.on)); }
+soundButton.addEventListener('click', () => {
+  sound.on = !sound.on; keep.set('sound', sound.on ? 'on' : 'off'); showSound();
+  if (sound.on) sound.wake(); else sound.sleep();
+});
+showSound();
+// A phone call or a glance at another app would let them all get away, so the game ends with the score kept
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (playing) stop(); sound.sleep(); }
+});
+
+function frame() {
+  const t = now();
+  tick(t);
+  for (let k = 1; k <= 9; k++) paint(keys[k], t);
+  requestAnimationFrame(frame);
+}
+
+// For the test page: the rules and the state, without the pictures
+window.hamsterGame = { Burrows, state: () => ({ mode, critter, playing, waiting, titles, score: burrows.score, lives: burrows.lives, up: burrows.up }), down, up, stop };
+
+measure(); welcome(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
