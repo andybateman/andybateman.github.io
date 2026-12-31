@@ -657,7 +657,10 @@ function paint(key, t) {
 // ---------- The game ----------
 
 let mode = ['light', 'random', 'dark'].includes(keep.get('look')) ? keep.get('look') : 'random';
-let critter = keep.get('critter') === 'possum' ? 'possum' : 'hamster';
+// A link ending ?possums goes straight to possum mode, and ?hamsters back, whatever was chosen last time. For sending to people who have it in for possums.
+const asked = new URLSearchParams(location.search);
+const wanted = asked.has('possums') || asked.has('possum') ? 'possum' : asked.has('hamsters') || asked.has('hamster') ? 'hamster' : null;
+let critter = wanted || (keep.get('critter') === 'possum' ? 'possum' : 'hamster');
 let burrows = new Burrows(now()), round = 0, playing = false, waiting = false, titles = false, reactions = [], lastHit = -1;
 /** True once this game's score is written down, however it ended. */
 let recorded = true, newBest = false;
