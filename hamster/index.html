@@ -118,7 +118,9 @@ class Burrows {
 
   /** Slides from a gentle start to a very hard 200, by the same share each point. Then a bit further, for show-offs. */
   static slide(from, to, score) { return from * Math.pow(to / from, Math.min(1.2, score / 200)); }
-  static crowd(score) { return 1 + [10, 30, 60, 100, 150].filter(n => score >= n).length; }
+  /** How many can be up at once. The crowds turn up sooner here than on the keypad (which waits for 10, 30, 60, 100 and 150), as a
+      thumb on glass scores lower than fingers on keys and the phone game felt empty. So the two best scores aren't like for like. */
+  static crowd(score) { return 1 + [5, 15, 30, 60, 100].filter(n => score >= n).length; }
   static gap(score) { return Burrows.slide(1.1, 0.24, score); }
   static stay(score) { return Burrows.slide(2.2, 0.65, score); }
   /** The share of arrivals who are bunnies. None at first, so you can get your eye in. */
