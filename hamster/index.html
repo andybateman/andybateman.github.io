@@ -98,7 +98,7 @@ footer { max-width: 540px; margin: 1.6rem auto 0; padding: 0 4px; font: .72rem v
 <script>
 'use strict';
 // Whack-a-Hamster for phones. The Mac app's rules and drawings (Sources/Hamsters), carried over line for line where they'd travel.
-// Everybody is drawn in code at 118 by 118, the size of one key on the keypad, and scaled up from there.
+// Everybody is drawn in code at 118 by 118, the size of one key on the keypad, then scaled up from there.
 
 const SIZE = 118, TAU = Math.PI * 2;
 const now = () => performance.now() / 1000;
@@ -106,7 +106,7 @@ const rgb = (r, g, b, a = 1) => `rgba(${Math.round(r * 255)},${Math.round(g * 25
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const between = (lo, hi) => lo + Math.random() * (hi - lo);
 
-// Kept in the browser. Private browsing may say no, and the game carries on without a memory.
+// Kept in the browser. Private browsing may say no. The game then carries on without a memory.
 const keep = {
   get(k) { try { return localStorage.getItem('hamster.' + k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem('hamster.' + k, v); } catch { /* no memory today */ } },
@@ -227,7 +227,7 @@ function drawGround(c, g) {
 const BURROW = { x: 10, y: 8, w: 98, h: 36, midX: 59, midY: 26 };
 const pose = p => ({ up: 1, blink: false, look: 0, tilt: 0, squash: 0, dizzy: false, grin: false, bunny: false, sad: false, disguise: false, critter: 'hamster', ...p });
 
-/** The water tank, seen from just above: the barrel going off the bottom of the key, its rim, and water with a bit of sky in it. Tanks for the memories. */
+/** The water tank, seen from just above: the barrel going off the bottom of the key, its rim and water with a bit of sky in it. Tanks for the memories. */
 function drawTank(c) {
   c.fillStyle = rgb(0.07, 0.33, 0.27); c.fillRect(BURROW.x - 6, 0, BURROW.w + 12, BURROW.midY);
   oval(c, BURROW.midX, BURROW.midY, BURROW.w + 12, BURROW.h + 10, rgb(0.14, 0.50, 0.41));
@@ -238,7 +238,7 @@ function drawTank(c) {
 }
 
 /** The water's side of the story. Whoever is part way through the surface, coming or going, throws up foam and a few drops. The lower
-    they are the further the drops have flown, and they land as the head goes under. Making a splash, for once, isn't a compliment.
+    they are the further the drops have flown. They land as the head goes under. Making a splash, for once, isn't a compliment.
     It's drawn behind them and wider than they are, so it shows round the edges and never across a face. */
 function splash(c, under) {
   if (under <= 0.08) return;
@@ -487,7 +487,7 @@ function hit(kind, critter, g) {
   } };
 }
 
-/** Too slow, or the wrong burrow. A puff of dirt and a red cross. */
+/** Too slow or the wrong burrow. A puff of dirt and a red cross. */
 function miss(gotAway, critter, g) {
   const wet = gotAway ? settling(g) : 0;
   return { seconds: 0.6 + wet, draw(c, t) {
@@ -495,8 +495,8 @@ function miss(gotAway, critter, g) {
     const part = t / 0.6;
     const peek = gotAway ? pose({ up: 0.62 * Math.sin(part * Math.PI), tilt: Math.sin(t * 25) * 0.08, grin: true, critter }) : null; // cheeky
     scene(c, g, peek, rgb(0.85, 0, 0, 0.45 * (1 - part)), () => {
-      for (let n = 0; n < 6 && !(gotAway && g.tank); n++) { const a = n / 5 * Math.PI, d = part * 46; // a possum ducking back makes his own splash, and a puff here would cover him
-        oval(c, 59 + Math.cos(a) * d, 32 + Math.sin(a) * d, 13 * (1 - part), 13 * (1 - part), g.tank ? rgb(0.62, 0.80, 0.93) : rgb(0.55, 0.37, 0.2)); } // dirt, or a splash
+      for (let n = 0; n < 6 && !(gotAway && g.tank); n++) { const a = n / 5 * Math.PI, d = part * 46; // a possum ducking back makes his own splash and a puff here would cover him
+        oval(c, 59 + Math.cos(a) * d, 32 + Math.sin(a) * d, 13 * (1 - part), 13 * (1 - part), g.tank ? rgb(0.62, 0.80, 0.93) : rgb(0.55, 0.37, 0.2)); } // dirt or a splash
       c.strokeStyle = rgb(1, 0.25, 0.2, 1 - part); c.lineWidth = 9; c.lineCap = 'round'; c.beginPath();
       for (const d of [-13, 13]) line(c, 46, 90 - d, 72, 90 + d);
       c.stroke();
@@ -550,8 +550,8 @@ function land(face) {
 }
 
 // ---------- Sound: the tune from the keypad's story video ----------
-// Four chords at 120 beats a minute, all made here from square, triangle, sine and noise. Nothing sampled, nothing borrowed.
-// It starts thin on the title screen, the lead and drums join for the game, and past 100 the lead goes up an octave to panic with you.
+// Four chords at 120 beats a minute, all made here from square, triangle, sine and noise, with nothing sampled or borrowed.
+// It starts thin on the title screen and the lead and drums join for the game. Past 100 the lead goes up an octave to panic with you.
 
 const NOTE = Object.fromEntries(['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].map((n, i) => [n, 440 * 2 ** ((i - 9) / 12)]));
 const hz = name => NOTE[name.slice(0, -1)] * 2 ** (+name.slice(-1) - 4);
@@ -670,7 +670,7 @@ const sound = {
 
 const panel = document.getElementById('panel'), back = document.getElementById('back'), soundButton = document.getElementById('sound'), shareButton = document.getElementById('share');
 const livesLabel = document.getElementById('lives'), scoreLabel = document.getElementById('score');
-/** One per key, 1 to 9: what it shows when nothing's on, and the film that's on. */
+/** One per key, 1 to 9: what it shows when nothing's on and the film that's on. */
 const keys = [null];
 for (let k = 1; k <= 9; k++) {
   const button = document.createElement('button'), canvas = document.createElement('canvas');
@@ -709,7 +709,7 @@ function paint(key, t) {
 // ---------- The game ----------
 
 let mode = ['light', 'random', 'dark'].includes(keep.get('look')) ? keep.get('look') : 'random';
-// A link ending ?possums goes straight to possum mode, and ?hamsters back, whatever was chosen last time. For sending to people who have it in for possums.
+// A link ending ?possums goes straight to possum mode and ?hamsters goes back, whatever was chosen last time. For sending to people who have it in for possums.
 const asked = new URLSearchParams(location.search);
 const wanted = asked.has('possums') || asked.has('possum') ? 'possum' : asked.has('hamsters') || asked.has('hamster') ? 'hamster' : null;
 let critter = wanted || (keep.get('critter') === 'possum' ? 'possum' : 'hamster');
@@ -763,7 +763,7 @@ async function stayAwake(on) {
   try {
     if (on && !awake && navigator.wakeLock) { awake = await navigator.wakeLock.request('screen'); awake.addEventListener('release', () => { awake = null; }); }
     else if (!on && awake) await awake.release();
-  } catch { /* the phone said no, and the game carries on */ }
+  } catch { /* the phone said no and the game carries on */ }
 }
 
 let shownLives = 3;
@@ -798,7 +798,7 @@ function choose(m) {
   mode = m; keep.set('look', m); sound.play('blip'); welcome();
 }
 
-/** Top right on the title screen. Gold means the possums are in, and the dancer next door changes to prove it. */
+/** Top right on the title screen. Gold means the possums are in and the dancer next door changes to prove it. */
 function swap() { critter = critter === 'possum' ? 'hamster' : 'possum'; keep.set('critter', critter); sound.play('blip'); welcome(); }
 
 function holdBest() {
@@ -929,7 +929,7 @@ function stop() {
 back.addEventListener('click', stop);
 
 // On a computer the nine buttons are Q W E, A S D and Z X C, laid out like the panel. The number pad works by position too (7 is top
-// left), and the top row's 1 to 9 by number. Fingers on keys again, which is where this game started.
+// left) and the top row's 1 to 9 by number. Fingers on keys again, which is where this game started.
 const BOARD = { KeyQ: 1, KeyW: 2, KeyE: 3, KeyA: 4, KeyS: 5, KeyD: 6, KeyZ: 7, KeyX: 8, KeyC: 9,
                 Numpad7: 1, Numpad8: 2, Numpad9: 3, Numpad4: 4, Numpad5: 5, Numpad6: 6, Numpad1: 7, Numpad2: 8, Numpad3: 9 };
 for (let n = 1; n <= 9; n++) BOARD[`Digit${n}`] = n;
