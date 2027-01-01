@@ -28,6 +28,11 @@ defaults:
       path: ""
     values:
       image: /images/share-card.png
+  # The old versions are museum pieces: on show, but not in the sitemap
+  - scope:
+      path: "v"
+    values:
+      sitemap: false
 
 plugins:
   - jekyll-seo-tag

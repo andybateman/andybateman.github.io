@@ -1,0 +1,49 @@
+---
+layout: compress
+title: Old versions
+permalink: /v/
+description: The old versions of this site, 2000 to 2018, put back together as they looked.
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    {% include head.html %}
+    <style>
+      /* Same tokens as the Logbook (posts.html) */
+      :root{--ink:#1a1813;--brand:#fbca12;--muted:#5a5337;
+        --display:"Hanken Grotesk",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;}
+      body.versions{background:var(--brand);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+      .wrap{max-width:1000px;margin:0 auto;padding:1.4rem 1.4rem 5rem;}
+      .brand{font-family:var(--display);font-weight:800;font-size:1.15rem;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:.45rem;}
+      h1{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,10vw,5rem);line-height:.95;letter-spacing:-.03em;margin:2rem 0 .9rem;}
+      .lede{font-size:1.12rem;line-height:1.5;max-width:32em;margin:0 0 2rem;}
+      .old{list-style:none;margin:0;padding:2rem 0 0;border-top:3px solid var(--ink);display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:2rem 1.5rem;}
+      .old a{display:block;color:var(--ink);text-decoration:none;}
+      .old img{display:block;width:100%;height:auto;border:2px solid var(--ink);margin-bottom:.6rem;}
+      .old span{display:block;}
+      .old .y{font-family:var(--mono);font-size:.8rem;color:var(--muted);}
+      .old .t{font-family:var(--display);font-weight:700;font-size:1.25rem;}
+      .old a:hover .t{text-decoration:underline;text-underline-offset:3px;}
+      .old .d{line-height:1.4;}
+      .old a:focus-visible{outline:3px solid var(--ink);outline-offset:4px;}
+    </style>
+  </head>
+  <body class="versions">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/images/logo-mark.svg" alt="" width="28" height="28">Andy Bateman</a>
+      <h1>Old versions</h1>
+      <p class="lede">{{ page.description }} The PHP, ASP and Flash have gone. The questionable design choices have not.</p>
+      <ol class="old">
+        <li><a href="/v/2000/"><img src="/v/thumbs/2000.jpg" alt="" width="640" height="456" loading="lazy"><span class="y">2000</span><span class="t">The Void</span><span class="d">Green on black, in frames, with a game of Pong.</span></a></li>
+        <li><a href="/v/2002/"><img src="/v/thumbs/2002.jpg" alt="" width="640" height="456" loading="lazy"><span class="y">2002</span><span class="t">Version 2</span><span class="d">Four photos, glass buttons and a Tetris hidden behind a dot.</span></a></li>
+        <li><a href="/v/2003/"><img src="/v/thumbs/2003.jpg" alt="" width="640" height="456" loading="lazy"><span class="y">2003</span><span class="t">Version 3</span><span class="d">The daisy menu. Drag it about, it likes that.</span></a></li>
+        <li><a href="/v/2004/"><img src="/v/thumbs/2004.jpg" alt="" width="640" height="456" loading="lazy"><span class="y">2004</span><span class="t">Version 4</span><span class="d">The Flash one, now without the Flash.</span></a></li>
+        <li><a href="/v/2005/"><img src="/v/thumbs/2005.jpg" alt="" width="640" height="456" loading="lazy"><span class="y">2005</span><span class="t">Tube map</span><span class="d">Mind the gap. The menu is a tube map.</span></a></li>
+        <li><a href="/v/2011/"><img src="/v/thumbs/2011.jpg" alt="" width="640" height="456" loading="lazy"><span class="y">2011</span><span class="t">Kitjunkie</span><span class="d">The travel blog, from packing the rucksack to settling in Wellington.</span></a></li>
+        <li><a href="/v/2014/"><img src="/v/thumbs/2014.jpg" alt="" width="640" height="456" loading="lazy"><span class="y">2014</span><span class="t">Yellow</span><span class="d">The yellow arrives, and mostly I was outside.</span></a></li>
+        <li><a href="/v/2015/"><img src="/v/thumbs/2015.jpg" alt="" width="640" height="456" loading="lazy"><span class="y">2015</span><span class="t">Mountains</span><span class="d">A short trip to the hills, one page long.</span></a></li>
+        <li><a href="/v/2018/"><img src="/v/thumbs/2018.jpg" alt="" width="640" height="456" loading="lazy"><span class="y">2018</span><span class="t">Wellington Hills</span><span class="d">Yellow again, with a map of hills to walk up.</span></a></li>
+      </ol>
+    </div>
+  </body>
+</html>

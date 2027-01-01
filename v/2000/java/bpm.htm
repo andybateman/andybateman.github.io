@@ -1,0 +1,164 @@
+<html><meta charset="utf-8">
+<SCRIPT language=JavaScript>
+
+<!-- Hide
+
+LastTime=0;
+
+ThisTime=0;
+
+TapSum=0;
+
+TapNum=0;
+
+
+
+function BpmReset() {
+
+	TapSum=0;
+
+	TapNum=0;
+
+}
+
+
+
+
+
+function BpmShow() {
+
+	var avg=0;
+
+	if (TapNum) { avg=Math.floor(TapSum/TapNum) };
+
+	
+
+	document.forms[0].elements["bpm"].value=avg;
+
+	document.forms[0].elements["samples"].value=TapNum;
+
+}
+
+
+
+function BpmTap() {
+
+	var now=new Date();
+
+	LastTime=ThisTime;
+
+	ThisTime=now.getTime();
+
+	var bpm=Math.floor(60000/(ThisTime-LastTime));
+
+	if (bpm<50) {
+
+		BpmReset();
+
+	} else {
+
+		TapSum+=bpm;
+
+		TapNum++;
+
+	}
+
+	BpmShow();
+
+}
+
+
+
+function PitchShow() {
+
+	var CurrBpm=parseInt(document.forms[0].elements["current"].value);
+
+	if (isNaN(CurrBpm) || CurrBpm<0) {CurrBpm=0;}
+
+	document.forms[0].elements["current"].value=CurrBpm;
+
+
+
+	var NextBpm=parseInt(document.forms[0].elements["next"].value);
+
+	if (isNaN(NextBpm)||NextBpm<0) {NextBpm=0;}
+
+	document.forms[0].elements["next"].value=NextBpm;
+
+
+
+	if (NextBpm==0) {
+
+		document.forms[0].elements["adjust"].value=":-(";
+
+	} else {
+
+		var adjust=(Math.round(1000*CurrBpm/NextBpm)-1000);
+
+		var i=Math.floor(adjust/10);
+
+		var j=Math.abs(adjust%10);
+
+		if (adjust > 0 && adjust < 100) {
+
+			document.forms[0].elements["adjust"].value="+"+i+"."+j+"%";
+
+		} else {
+
+			if (adjust <=0 && adjust > -100) {
+
+				document.forms[0].elements["adjust"].value=i+"."+j+"%";
+
+			} else {
+
+			        document.forms[0].elements["adjust"].value=":-(";
+
+			}
+
+		}
+
+	}
+
+	
+
+}
+
+// Unhide -->
+
+</SCRIPT>
+<body bgcolor="black" text="green" link="yellow" vlink="aqua">
+<font face="arial"><center>
+<br><BR>
+<BODY background="" bgColor=#000000>
+<CENTER>
+<FORM>
+<TABLE border=8 cellPadding=4 cellSpacing=0>
+  <TBODY>
+  <TR>
+    <TD align=middle bgColor=#ffff00 vAlign=top><FONT size=4><B><U>BPM 
+      Meter</U></B><BR>To measure BPM:<BR>Listen to the tune and<BR><INPUT onclick=BpmTap() type=button value="tap right HERE to da beat"></FONT><BR>(to 
+      da beat)
+      <P><INPUT name=bpm onchange=BpmShow() size=3 value=0> BPM, <INPUT 
+      name=samples onchange=BpmShow() size=2 value=0> samples.
+      <HR>
+      <B>To reset:</B> Wait &gt; 1 second <BR>between taps, or click <INPUT onclick="BpmReset(); BpmShow()" type=button value=here> </FONT></TD>
+    <TD align=middle bgColor=#ffff00 vAlign=top><FONT size=4><B><U>Pitch 
+      Calculator</U></B></FONT><BR><FONT size=3>To compute pitch 
+      adjustment:<BR>Enter BPMs of current/next trax<BR>(or use <B>-&gt;</B> 
+      buttons to import from meter)
+      <HR>
+       
+      <TABLE border=0>
+        <TBODY>
+        <TR>
+          <TD align=left><INPUT onclick='document.forms[0].elements["current"].value=document.forms[0].elements["bpm"].value; PitchShow()' type=button value=" -> "> 
+            <INPUT name=current onchange=PitchShow() size=3 value=0 ?> Current 
+            Track </TD>
+          <TD align=right rowSpan=2 vAlign=center><INPUT onclick='document.forms[0].elements["current"].value=document.forms[0].elements["next"].value; PitchShow()' type=button value="Next->Current"> 
+          </TD></TR>
+        <TR>
+          <TD align=left><INPUT onclick='document.forms[0].elements["next"].value=document.forms[0].elements["bpm"].value; PitchShow()' type=button value=" -> "> 
+            <INPUT name=next onchange=PitchShow() size=3 value=0> Next 
+          Track<BR></TD></TR></TBODY></TABLE><BR><INPUT onclick=PitchShow() type=button value="Pitch adjustment"> 
+      should be: <INPUT name=adjust onchange=PitchShow() size=5 
+      value=0.0%><BR></FONT></TD></TR></TBODY></TABLE></FORM></body></html>
