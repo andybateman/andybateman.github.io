@@ -48,6 +48,13 @@ All maps use **Leaflet + OpenTopoMap** (no Google Maps, no API keys).
 - **`posts/`** - 57 travel-blog posts (as at 2026-10-15; 2001–2011), recovered from the original kitjunkie blog, presented as a chronological journey grouped by year
 - Posts with coordinates show a per-post location mini-map (39 of 57 geotagged, as at 2026-10-15)
 
+### 🕰️ Old versions (`v/`)
+- Nine old versions of the site as plain static files, one folder a year: 2000, 2002, 2003, 2004, 2005 (tube map), 2011 (Kitjunkie blog), 2014, 2015 and 2018. `v/index.html` lists them with pictures from `v/thumbs/`.
+- Edit the pages directly: the scripts that built them were one-offs and weren't kept. Jekyll copies the year folders as they are (no front matter), so keep it that way.
+- `v/swf.js` plays the drawings converted from Flash, for 2003 and 2004. Maps use Leaflet.
+- Links to dead sites go to the Wayback Machine. `_config.yml` keeps `/v/` out of the sitemap; it has no `noindex`.
+- The repo is public, so friends' photo pages, guestbook, blog comments and email addresses stay out.
+
 ### 🎨 Design Assets
 - Custom brand fonts (Batemans-Logos)
 - Logo variations (SVG, AI, PNG)
@@ -89,7 +96,8 @@ bundle exec jekyll build     # one-off → _site/
 ```bash
 JEKYLL_ENV=production bundle exec jekyll build
 bundle exec htmlproofer _site --disable-external --no-enforce-https \
-  --checks "Links,Images,Scripts,Favicon,OpenGraph"
+  --checks "Links,Images,Scripts,Favicon,OpenGraph" \
+  --ignore-files "/_site\/v\/\d{4}\//"   # museum pieces, never up to code
 ```
 
 > **Note:** the `Gemfile` uses modern Jekyll 4 + `liquid ~> 4.0.4` rather than
