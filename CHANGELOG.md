@@ -14,6 +14,7 @@ All notable changes to the Andy Bateman Personal Website project are documented 
 
 ### Changed
 - **Menus** (2026-12-31): Cube and Hamster added to the main menu (`_layouts/default.html`, so the home page and the 404) and Hamster to the cube page's own menu. The cube page's source on box (`~/work/rubiks-cube/index.html`) has the same edit. `/hamster/` has no menu of its own, only the name linking home, to keep the game on one phone screen.
+- **`/hamster/` words** (2027-01-02): the rules and the story text brought into the current writing style (less bold, fuller sentences). The iPhone tip says to check it isn't on silent. The game is unchanged.
 - **`/hamster/` story film** (2026-12-31): the page shows the keypad's story video under How it got here, a third cut that adds possum mode and the phone version (`hamster/story.mp4` at 1280 by 720 and its poster `story.jpg`). The game's music stops while it plays. Its scripts are in the keypad project (`20261228_Open_Creative_Keypad/tools/story_video`), not this repo.
 - **`/hamster/` play** (2026-12-31): a Share button for the score, keyboard play on a computer (Q W E, A S D, Z X C), the screen stays on during a game and there's a plop as a possum goes under. The page calls itself Whack-a-Possum in possum mode.
 - **`/hamster/`** (2026-12-31): the tank water splashes as a possum goes under and ripples afterwards, drawn behind him. The crowds arrive sooner than on the keypad (two at 5 points, three at 15, four at 30, five at 60, six at 100).
