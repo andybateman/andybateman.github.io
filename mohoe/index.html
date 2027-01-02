@@ -1,6 +1,6 @@
 ---
 title: "You Mohoe: a coffee at every Mojo"
-description: Tracking every Mojo coffee location in New Zealand, with an interactive map of visited and remaining cafes.
+description: I'm having a coffee at every Mojo cafe in New Zealand. Here's where I've been and the ones still to go.
 map: true
 leaflet: true
 ---
@@ -142,7 +142,7 @@ leaflet: true
                 <div class="key"><span><i class="dot done"></i>Been</span><span><i class="dot todo"></i>Still to go</span></div>
             </div>
             <div id="locations-list"></div>
-            <p class="footnote"><strong>*Mo Hoe</strong><span class="say">(moh-hoh)</span><em>noun</em><br>Someone who will go anywhere for a Mojo coffee, and has the ticks to prove it.</p>
+            <p class="footnote"><strong>*Mo Hoe</strong><span class="say">(moh-hoh)</span><em>noun</em><br>Someone who will go anywhere for a Mojo coffee and has the ticks to prove it.</p>
         </div>
     </div>
 
@@ -195,7 +195,8 @@ leaflet: true
         const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         function fmtDate(iso) {
             const [y, m, d] = iso.split('-').map(Number);
-            return `${d} ${MONTHS[m - 1]} ${y}`;
+            const suffix = d >= 11 && d <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[d % 10] || 'th');
+            return `${d}${suffix} ${MONTHS[m - 1]} ${y}`;
         }
         function shortName(loc) {
             return loc.name.replace(/^Mojo /, '').replace(/ \(closed\)$/, '');
